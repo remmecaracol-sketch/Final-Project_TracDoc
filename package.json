@@ -16,5 +16,21 @@
   "devDependencies": {
     "@vitejs/plugin-react": "4.3.4",
     "vite": "5.4.11"
-  }
+  },
+  "description": "TracDoc tracks academic documents at the College of Business and Information Technology from submission to release. One tracking code follows each request through the Department Chairperson, College Dean, CBIT Staff, and (for funded activities) Finance Office, OVCF, and Chancellor.",
+  "main": "vite.config.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/remmecaracol-sketch/Final-Project_TracDoc.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/remmecaracol-sketch/Final-Project_TracDoc/issues"
+  },
+  "homepage": "https://github.com/remmecaracol-sketch/Final-Project_TracDoc#readme"
 }
