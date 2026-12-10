@@ -48,7 +48,10 @@ export function DocumentDetail() {
               <div><dt>Date submitted</dt><dd>{fmtDateTime(doc.submittedAt)}</dd></div>
               <div><dt>Current office</dt><dd>{holderLabel(doc)}</dd></div>
               <div><dt>Last updated</dt><dd>{fmtDateTime(doc.updatedAt)}</dd></div>
-              <div><dt>Attachments</dt><dd>{doc.attachments.map((a) => `${a.name} (${a.size} MB)`).join(', ')}</dd></div>
+              <div><dt>Attachments</dt><dd>
+                {doc.attachments.map((a, i) => <div key={i}>{a.dataUrl ? <a href={a.dataUrl} download={a.name}>{a.name}</a> : a.name} ({a.size} MB)</div>)}
+                {doc.endorsementLetter && <div><a href={doc.endorsementLetter.dataUrl} download={doc.endorsementLetter.name}>Endorsement: {doc.endorsementLetter.name}</a></div>}
+              </dd></div>
             </dl>
             <h3>Purpose</h3>
             <p>{doc.description}</p>
@@ -74,22 +77,52 @@ function DecisionPanel({ doc }) {
   const { dispatch } = useApp();
   const navigate = useNavigate();
   const [remarks, setRemarks] = useState('');
+  const [endorsementFile, setEndorsementFile] = useState(null);
   const [error, setError] = useState('');
   const isLast = doc.step === doc.route.length - 1;
+  const isChair = doc.route[doc.step] === 'chair';
   const next = isLast ? 'CBIT Staff (release)' : OFFICES[doc.route[doc.step + 1]];
 
-  const decide = (type) => {
-    if (type === 'return' && remarks.trim().length < 10) return setError('Explain what the requestor must change (at least 10 characters).');
-    dispatch({ type, id: doc.id, remarks: remarks.trim() });
+  const readFile = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  const decide = async (type) => {
+    if (type === 'return' && remarks.trim().length < 10) {
+      setError('Explain what the requestor must change (at least 10 characters).');
+      return;
+    }
+    if (type === 'approve' && isChair && !endorsementFile && !doc.endorsementLetter) {
+      setError('Please upload the endorsement letter before approving and forwarding.');
+      return;
+    }
+    let endorsementLetter;
+    if (type === 'approve' && isChair && endorsementFile) {
+      endorsementLetter = {
+        name: endorsementFile.name,
+        size: +(endorsementFile.size / 1048576).toFixed(1),
+        dataUrl: await readFile(endorsementFile),
+      };
+    }
+    dispatch({ type, id: doc.id, remarks: remarks.trim(), endorsementLetter });
     navigate('/app');
   };
 
   return (
     <section className="panel action-panel">
       <h2>Your decision</h2>
-      <Field label="Remarks / decision note" error={error} hint="Required when returning a document.">
+      {isChair && (
+        <Field label="Endorsement letter (required before approval)" error={error && !endorsementFile && !doc.endorsementLetter ? error : ''} hint="PDF or DOCX · maximum 5 MB">
+          <input type="file" accept=".pdf,.docx" onChange={(e) => { setEndorsementFile(e.target.files?.[0] || null); setError(''); }} />
+        </Field>
+      )}
+      <Field label="Remarks / decision note" error={!isChair ? error : ''} hint="Required when returning a document.">
         <textarea rows="3" value={remarks} onChange={(e) => { setRemarks(e.target.value); setError(''); }} placeholder="e.g. Reviewed and endorsed. Supporting requirements are complete." />
       </Field>
+      {error && isChair && <p className="error" role="alert">{error}</p>}
       <p className="muted">Next office: <b>{next}</b>. Your decision is saved to the audit trail.</p>
       <div className="form-actions">
         <button className="btn btn-danger" onClick={() => decide('return')}>Return for revision</button>

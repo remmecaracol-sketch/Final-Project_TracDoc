@@ -24,14 +24,14 @@ function useMyDocs() {
 function DocumentsTable({ docs, hideAction }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('all');
-  const [sort, setSort] = useState('newest');
+  const [sort, setSort] = useState('recent');
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
     return docs
       .filter((d) => status === 'all' || d.status === status)
       .filter((d) => !term || d.id.toLowerCase().includes(term) || d.title.toLowerCase().includes(term))
-      .sort((a, b) => (sort === 'newest' ? -1 : 1) * a.submittedAt.localeCompare(b.submittedAt));
+      .sort((a, b) => (sort === 'recent' ? -1 : 1) * a.submittedAt.localeCompare(b.submittedAt));
   }, [docs, q, status, sort]);
 
   const actionFor = (d) => {
@@ -44,14 +44,14 @@ function DocumentsTable({ docs, hideAction }) {
       <h2>My documents</h2>
       <p className="muted">Track submissions and take the next step.</p>
       <div className="filters">
-        <div className="filters" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 180px))', justifyContent: 'end' }}></div>
+        <input type="search" placeholder="Search by title or document code" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search documents" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
           <option value="all">All statuses</option>
           {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
-          <option value="newest">Recent</option>
-          <option value="oldest">Previous</option>
+          <option value="recent">Recent</option>
+          <option value="previous">Previous</option>
         </select>
       </div>
       {shown.length === 0 ? (
@@ -108,7 +108,7 @@ export function MyDocuments() {
   const loading = useFakeLoading();
   return (
     <>
-      <PageHead crumb="My documents" title="All my documents" lead="Every request you have submitted, newest first.">
+      <PageHead crumb="My documents" title="All my documents" lead="Every request you have submitted, recent first.">
         <Link className="btn btn-primary" to="/app/track">Track document</Link>
       </PageHead>
       {loading ? <Loading /> : <DocumentsTable docs={docs} />}
@@ -145,20 +145,24 @@ export function SubmitDocument() {
     return e;
   };
 
-  const submit = (ev) => {
+  const submit = async (ev) => {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length) return;
     setSaving(true);
     const id = nextTrackingCode(state.documents);
-    setTimeout(() => {
-      dispatch({
-        type: 'submit', id,
-        data: { ...form, attachments: [{ name: file.name, size: +(file.size / 1048576).toFixed(1) }] },
-      });
-      navigate(`/app/documents/${id}?submitted=1`);
-    }, 500);
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    dispatch({
+      type: 'submit', id,
+      data: { ...form, attachments: [{ name: file.name, size: +(file.size / 1048576).toFixed(1), dataUrl }] },
+    });
+    navigate(`/app/documents/${id}?submitted=1`);
   };
 
   const funded = form.type === 'Activity proposal' || form.type === 'Research request';
