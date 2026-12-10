@@ -205,3 +205,13 @@ input[readonly] { background: var(--bg); }
 @media (min-width: 861px) {
   .auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 }
+.panel.docs-panel { background: transparent; border: 0; padding: 0; }
+.docs-panel .table-wrap { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.docs-panel .table th { background: var(--surface); border-bottom: 1px solid var(--line); }
+.docs-panel { display: flex; flex-wrap: wrap; align-items: center; } /* docs-head */
+.docs-panel > h2 { margin: 0; } /* docs-head */
+.docs-panel > .filters { display: flex; flex-wrap: wrap; margin-left: auto; } /* docs-head */
+.docs-panel > .filters > * { width: 180px; } /* docs-head */
+.docs-panel > :not(h2):not(.filters) { width: 100%; } /* docs-head */
+
+.docs-panel .table th { font-weight: 800; color: var(--ink); font-size: .85rem; } /* bold-head */

@@ -71,9 +71,6 @@ export default function Layout() {
             </ul>
           )}
           <button className="link-btn" onClick={() => { dispatch({ type: 'logout' }); navigate('/login'); }}>Sign out</button>
-          <button className="link-btn muted" onClick={() => { if (window.confirm('Restore the original sample data?')) dispatch({ type: 'reset' }); }}>
-            Reset demo data
-          </button>
         </div>
       </aside>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}

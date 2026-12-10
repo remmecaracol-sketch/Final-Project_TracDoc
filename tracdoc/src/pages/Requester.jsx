@@ -40,7 +40,7 @@ function DocumentsTable({ docs, hideAction }) {
   };
 
   return (
-    <section className="panel">
+    <section className="panel docs-panel">
       <h2>My documents</h2>
       <p className="muted">Track submissions and take the next step.</p>
       <div className="filters">

@@ -40,9 +40,8 @@ function DocumentsTable({ docs, hideAction }) {
   };
 
   return (
-    <section className="panel">
+    <section className="panel docs-panel">
       <h2>My documents</h2>
-      <p className="muted">Track submissions and take the next step.</p>
       <div className="filters">
         <input type="search" placeholder="Search by title or document code" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search documents" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
