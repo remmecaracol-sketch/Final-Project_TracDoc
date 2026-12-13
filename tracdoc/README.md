@@ -14,12 +14,11 @@ All accounts use the password `demo1234`. You can also click **Switch workspace*
 | Role | Email |
 | --- | --- |
 | Student / Faculty (requestor) | alex.reyes@cbit.edu |
-| Department Chairperson | elena.cruz@cbit.edu |
-| College Dean | ramon.villanueva@cbit.edu |
-| CBIT Staff (document control) | maria.santos@cbit.edu |
-| Finance Office | andrea.lopez@cbit.edu |
-| OVCF | carmen.delarosa@cbit.edu |
-| Chancellor | antonio.bautista@cbit.edu |
+| DIT Department Chairperson | jehanie.macasawang@msunaawan.edu.ph |
+| DABM Department Chairperson| estherlina.pontioso@msunaawan.edu.ph |
+| DHM Department Chairperson| loreluz.estolloso@msunaawan.edu.ph' |
+| College Dean | lilybeth.coronel@msunaawan.edu.ph |
+| CBIT Staff (document control) | kaira.bagares@msunaawan.edu.ph |
 
 Changes are saved in the browser (localStorage). To restore the sample data, open the browser console (F12) and run `localStorage.removeItem("tracdoc-state-v1"); location.reload();`
 
