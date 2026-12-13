@@ -35,7 +35,7 @@ npm run build      # production build in dist/
 
 1. Install Docker Desktop and make sure it shows **Engine running**.
 2. Run: `docker compose up --build -d`
-3. Open: http://localhost:8080
+3. Open: http://localhost:8080/app
 4. Stop: `docker compose down`
 
 Without Compose:
