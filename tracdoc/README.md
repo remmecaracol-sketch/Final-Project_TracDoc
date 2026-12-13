@@ -1,6 +1,6 @@
 # TracDoc · CBIT Document Control
 
-TracDoc tracks academic documents at the College of Business and Information Technology from submission to release. One tracking code follows each request through the Department Chairperson, College Dean, CBIT Staff, and (for funded activities) Finance Office, OVCF, and Chancellor.
+TracDoc tracks academic documents at the College of Business and Information Technology from submission to release. One document code follows each request through the Department Chairperson, College Dean, CBIT Staff, and (for funded activities) Finance Office, OVCF, and Chancellor.
 
 CCC 181 final project · Frontend only (React + Vite + React Router) · Mock data, no backend.
 
@@ -21,7 +21,7 @@ All accounts use the password `demo1234`. You can also click **Switch workspace*
 | OVCF | carmen.delarosa@cbit.edu |
 | Chancellor | antonio.bautista@cbit.edu |
 
-Changes are saved in the browser (localStorage). **Reset demo data** in the sidebar restores the sample data.
+Changes are saved in the browser (localStorage). To restore the sample data, open the browser console (F12) and run `localStorage.removeItem("tracdoc-state-v1"); location.reload();`
 
 ## Run locally
 
