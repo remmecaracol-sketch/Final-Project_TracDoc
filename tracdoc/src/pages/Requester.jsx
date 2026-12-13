@@ -109,7 +109,6 @@ export function MyDocuments() {
   return (
     <>
       <PageHead crumb="My documents" title="All my documents" lead="Every request you have submitted, recent first.">
-        <Link className="btn btn-primary" to="/app/track">Track document</Link>
       </PageHead>
       {loading ? <Loading /> : <DocumentsTable docs={docs} />}
     </>
