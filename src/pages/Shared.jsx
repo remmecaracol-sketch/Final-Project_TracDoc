@@ -50,6 +50,7 @@ export function DocumentDetail() {
               <div><dt>Date submitted</dt><dd>{fmtDateTime(doc.submittedAt)}</dd></div>
               <div><dt>Current office</dt><dd>{holderLabel(doc)}</dd></div>
               <div><dt>Last updated</dt><dd>{fmtDateTime(doc.updatedAt)}</dd></div>
+              {doc.releasedAt && <div><dt>Release date</dt><dd>{new Date(doc.releasedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</dd></div>}
               <div><dt>Attachments</dt><dd>
                 {allFiles(doc).map((f, i) => (
                   <div key={i} className="file-line">
@@ -179,6 +180,7 @@ const shortDateTime = (iso) => {
 const allFiles = (doc) => [
   ...(doc.attachments || []),
   ...(doc.endorsementLetter ? [{ ...doc.endorsementLetter, label: 'Endorsement' }] : []),
+  ...(doc.scannedCopy ? [{ ...doc.scannedCopy, label: 'Scanned copy' }] : []),
 ];
 
 // Renders a .docx in the page (scrollable, real layout) using docx-preview.
@@ -306,27 +308,74 @@ function RoutePanel({ doc }) {
   );
 }
 
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 function ReleasePanel({ doc }) {
   const { dispatch } = useApp();
   const navigate = useNavigate();
+  const [scan, setScan] = useState(null);
+  const [date, setDate] = useState(todayISO());
   const [method, setMethod] = useState('Digital copy + collection at CBIT Office');
   const [remarks, setRemarks] = useState('Approved document is available. Bring your institutional ID when collecting the signed original.');
   const [notify, setNotify] = useState(true);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  const pick = (f) => {
+    setScan(f || null);
+    setErrors((e) => ({ ...e, scan: '' }));
+  };
+
+  const submit = async () => {
+    const e = {};
+    if (!scan) e.scan = 'Upload the scanned, signed copy before releasing.';
+    else if (!/\.pdf$/i.test(scan.name)) e.scan = 'The scanned copy must be a PDF file.';
+    else if (scan.size > 10 * 1024 * 1024) e.scan = `“${scan.name}” is ${(scan.size / 1048576).toFixed(1)} MB. The limit is 10 MB.`;
+    if (!date) e.date = 'Choose the release date.';
+    else if (date > todayISO()) e.date = 'The release date can’t be in the future.';
+    setErrors(e);
+    if (Object.keys(e).length) return;
+    setSaving(true);
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(scan);
+    });
+    dispatch({
+      type: 'release', id: doc.id, method, remarks, notify,
+      releaseDate: new Date(`${date}T12:00:00`).toISOString(),
+      scannedCopy: { name: scan.name, size: +(scan.size / 1048576).toFixed(1), dataUrl },
+    });
+    navigate('/app/release');
+  };
+
   return (
     <section className="panel action-panel">
       <h2>Record release</h2>
-      <Field label="Release method">
-        <select value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option>Digital copy + collection at CBIT Office</option>
-          <option>Digital copy only</option>
-          <option>Collection at CBIT Office only</option>
-        </select>
+      <Field label="Scanned signed copy (required)" error={errors.scan} hint="PDF · maximum 10 MB. This is the final, signed document saved to the records.">
+        <input type="file" accept=".pdf" onChange={(e) => pick(e.target.files?.[0])} />
       </Field>
+      <div className="row">
+        <Field label="Release date" error={errors.date}>
+          <input type="date" value={date} max={todayISO()} onChange={(e) => { setDate(e.target.value); setErrors((x) => ({ ...x, date: '' })); }} />
+        </Field>
+        <Field label="Release method">
+          <select value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option>Digital copy + collection at CBIT Office</option>
+            <option>Digital copy only</option>
+            <option>Collection at CBIT Office only</option>
+          </select>
+        </Field>
+      </div>
       <Field label="Release remarks"><textarea rows="3" value={remarks} onChange={(e) => setRemarks(e.target.value)} /></Field>
       <label className="check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Notify {userById(doc.requesterId)?.name} when the document is released</label>
       <div className="form-actions">
-        <button className="btn btn-primary" onClick={() => { dispatch({ type: 'release', id: doc.id, method, remarks, notify }); navigate('/app/release'); }}>
-          Record release & notify
+        <button className="btn btn-primary" disabled={saving} onClick={submit}>
+          {saving ? 'Saving…' : 'Record release & notify'}
         </button>
       </div>
     </section>

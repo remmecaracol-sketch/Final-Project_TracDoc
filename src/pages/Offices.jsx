@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp, currentHolder, userById } from '../context/AppContext';
-import { OFFICES, STATUS } from '../data/mockData';
-import { PageHead, StatCard, DocTable, StatusPill, Empty, Loading, useFakeLoading, codeLink, fmtDate, fmtDateTime, holderLabel } from '../components/ui';
+import { OFFICES, STATUS, DOCUMENT_TYPES } from '../data/mockData';
+import { PageHead, StatCard, DocTable, StatusPill, Empty, Loading, useFakeLoading, codeLink, fmtDate, fmtDateTime, holderLabel, PdfViewer } from '../components/ui';
 
 const requesterName = (d) => userById(d.requesterId)?.name;
+const scanCell = (onView) => (d) => (d.scannedCopy?.dataUrl
+  ? (
+    <span className="scan-links">
+      <button className="link-act" onClick={() => onView(d)}>View</button>
+      <a href={d.scannedCopy.dataUrl} download={d.scannedCopy.name}>Download</a>
+    </span>
+  )
+  : <span className="muted">—</span>);
 
 // Chairperson, Dean, Finance, OVCF and Chancellor share this queue.
 export function ReviewQueue() {
@@ -67,6 +75,11 @@ export function StaffRegister() {
   const [q, setQ] = useState('');
   const [office, setOffice] = useState('all');
   const [status, setStatus] = useState('all');
+  const [type, setType] = useState('all');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [scan, setScan] = useState('all');
+  const [viewing, setViewing] = useState(null);
   const docs = state.documents;
   const count = (...s) => docs.filter((d) => s.includes(d.status)).length;
 
@@ -75,9 +88,13 @@ export function StaffRegister() {
     return docs
       .filter((d) => status === 'all' || d.status === status)
       .filter((d) => office === 'all' || currentHolder(d) === office)
+      .filter((d) => type === 'all' || d.type === type)
+      .filter((d) => !from || d.submittedAt.slice(0, 10) >= from)
+      .filter((d) => !to || d.submittedAt.slice(0, 10) <= to)
+      .filter((d) => scan === 'all' || (scan === 'with' ? !!d.scannedCopy : !d.scannedCopy))
       .filter((d) => !t || [d.id, d.title, requesterName(d)].some((v) => v.toLowerCase().includes(t)))
       .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
-  }, [docs, q, office, status]);
+  }, [docs, q, office, status, type, from, to, scan]);
 
   const toRoute = docs.filter((d) => d.status === 'to_route');
 
@@ -106,8 +123,8 @@ export function StaffRegister() {
           <section className="panel">
             <h2>All documents</h2>
             <p className="muted">{shown.length} of {docs.length} records</p>
-            <div className="filters">
-              <input type="search" placeholder="Search document code, title, or requestor" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
+            <div className="filters-wide">
+              <input type="search" className="grow" placeholder="Search document code, title, or requestor" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
               <select value={office} onChange={(e) => setOffice(e.target.value)} aria-label="Filter by office">
                 <option value="all">All offices</option>
                 {Object.entries(OFFICES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -116,6 +133,20 @@ export function StaffRegister() {
                 <option value="all">All statuses</option>
                 {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
+              <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by document type">
+                <option value="all">All types</option>
+                {DOCUMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
+              </select>
+              <select value={scan} onChange={(e) => setScan(e.target.value)} aria-label="Filter by scanned copy">
+                <option value="all">Scanned: any</option>
+                <option value="with">With scanned copy</option>
+                <option value="without">No scanned copy</option>
+              </select>
+              <label className="date-f">From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+              <label className="date-f">To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+              {(q || office !== 'all' || status !== 'all' || type !== 'all' || scan !== 'all' || from || to) && (
+                <button className="btn" onClick={() => { setQ(''); setOffice('all'); setStatus('all'); setType('all'); setScan('all'); setFrom(''); setTo(''); }}>Clear</button>
+              )}
             </div>
             {shown.length === 0 ? <Empty title="No records match these filters">Clear the search or choose another office or status.</Empty> : (
               <DocTable
@@ -126,6 +157,7 @@ export function StaffRegister() {
                   { key: 'by', label: 'Requestor', render: requesterName },
                   { key: 'office', label: 'Current office', render: holderLabel },
                   { key: 'status', label: 'Status', render: (d) => <StatusPill status={d.status} /> },
+                  { key: 'scan', label: 'Scanned copy', render: scanCell(setViewing) },
                 ]}
                 action={(d) => (
                   <Link className="row-link" to={`/app/documents/${d.id}`}>
@@ -137,6 +169,7 @@ export function StaffRegister() {
           </section>
         </>
       )}
+      {viewing && <PdfViewer file={viewing.scannedCopy} title={`${viewing.id} · ${viewing.title}`} onClose={() => setViewing(null)} />}
     </>
   );
 }
@@ -210,6 +243,71 @@ export function AuditTrail() {
           </ol>
         )}
       </section>
+    </>
+  );
+}
+
+// Released documents that have a scanned, signed copy. Used for audits and retrieval.
+export function RecordsArchive() {
+  const { state } = useApp();
+  const loading = useFakeLoading();
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('all');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [viewing, setViewing] = useState(null);
+  const all = useMemo(() => state.documents.filter((d) => d.scannedCopy), [state.documents]);
+  const rows = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    const day = (d) => (d.releasedAt || d.updatedAt).slice(0, 10);
+    return all
+      .filter((d) => type === 'all' || d.type === type)
+      .filter((d) => !from || day(d) >= from)
+      .filter((d) => !to || day(d) <= to)
+      .filter((d) => !t || [d.id, d.title, requesterName(d), d.scannedCopy.name].some((v) => (v || '').toLowerCase().includes(t)))
+      .sort((a, b) => (b.releasedAt || b.updatedAt).localeCompare(a.releasedAt || a.updatedAt));
+  }, [all, q, type, from, to]);
+
+  return (
+    <>
+      <PageHead crumb="CBIT Staff / Records archive" title="Scanned records" lead="Signed, released documents saved with their scanned copy. Search by code, type, or release date." />
+      {loading ? <Loading label="Loading records…" /> : (
+        <section className="panel">
+          <p className="muted">{rows.length} of {all.length} scanned records</p>
+          <div className="filters-wide">
+            <input type="search" className="grow" placeholder="Search code, title, requestor, or file name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search records" />
+            <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by document type">
+              <option value="all">All types</option>
+              {DOCUMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
+            </select>
+            <label className="date-f">From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+            <label className="date-f">To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+          </div>
+          {rows.length === 0 ? (
+            <Empty title={all.length === 0 ? 'No scanned records yet' : 'No records match these filters'}>
+              {all.length === 0 ? 'Upload the scanned signed copy when you record a release and it will be listed here.' : 'Clear the search or change the type or dates.'}
+            </Empty>
+          ) : (
+            <DocTable
+              docs={rows}
+              columns={[
+                { key: 'code', label: 'Document code', render: codeLink },
+                { key: 'title', label: 'Document', render: (d) => d.title },
+                { key: 'type', label: 'Type', render: (d) => d.type },
+                { key: 'by', label: 'Requestor', render: requesterName },
+                { key: 'rel', label: 'Release date', render: (d) => fmtDate(d.releasedAt || d.updatedAt) },
+              ]}
+              action={(d) => (
+                <span className="scan-links">
+                  <button className="link-act" onClick={() => setViewing(d)}>View scan</button>
+                  <a href={d.scannedCopy.dataUrl} download={d.scannedCopy.name}>Download</a>
+                </span>
+              )}
+            />
+          )}
+        </section>
+      )}
+      {viewing && <PdfViewer file={viewing.scannedCopy} title={`${viewing.id} · ${viewing.title}`} onClose={() => setViewing(null)} />}
     </>
   );
 }

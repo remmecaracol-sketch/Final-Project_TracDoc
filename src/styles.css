@@ -269,3 +269,22 @@ input[readonly] { background: var(--bg); }
 .dp-bar a { font-size: .82rem; white-space: nowrap; }
 .file-line { margin-bottom: .25rem; word-break: break-word; }
 .file-line small { font-weight: 400; color: var(--muted); }
+
+/* Register / archive filters */
+.filters-wide { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; align-items: center; }
+.filters-wide .grow { flex: 1 1 260px; width: auto; }
+.filters-wide select { width: auto; flex: 0 1 170px; }
+.date-f { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--muted); }
+.date-f input { width: auto; }
+
+/* Scanned copy viewer */
+.scan-links { display: inline-flex; gap: .9rem; align-items: center; font-weight: 600; }
+.link-act { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--blue); cursor: pointer; text-decoration: underline; }
+.viewer-backdrop { position: fixed; inset: 0; background: #0a1828b3; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+.viewer { background: var(--surface); border-radius: 12px; width: min(1100px, 100%); height: min(92vh, 100%); display: flex; flex-direction: column; overflow: hidden; }
+.viewer-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.viewer-bar strong { display: block; }
+.viewer-bar span { display: block; font-size: .8rem; color: var(--muted); }
+.viewer-actions { display: flex; gap: .5rem; }
+.viewer-frame { flex: 1; width: 100%; border: 0; background: #cfd8e6; }
+.viewer-msg { padding: 2rem; text-align: center; color: var(--muted); }

@@ -123,7 +123,7 @@ function reducer(state, action) {
       const doc = state.documents.find((d) => d.id === action.id);
       return {
         ...state,
-        documents: updateDoc(state, doc.id, (d) => ({ ...d, status: 'released', remarks: action.remarks, history: [...d.history, entry(`Released · ${action.method}`, action.remarks)] })),
+        documents: updateDoc(state, doc.id, (d) => ({ ...d, status: 'released', remarks: action.remarks, scannedCopy: action.scannedCopy || d.scannedCopy || null, releasedAt: action.releaseDate || now(), history: [...d.history, entry(`Released · ${action.method}`, action.remarks)] })),
         notifications: action.notify ? notify(state, doc.requesterId, doc.id, `${doc.title} has been released. ${action.remarks}`) : state.notifications,
       };
     }
