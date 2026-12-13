@@ -18,7 +18,7 @@ export const USERS = [
   { id: 'u1', name: 'Alex Reyes', email: 'alex.reyes@cbit.edu', role: 'requester', title: 'Student / Faculty', department: 'Information Technology' },
   { id: 'u2', name: 'Lara Mendoza', email: 'lara.mendoza@cbit.edu', role: 'requester', title: 'Student / Faculty', department: 'Information Technology' },
   { id: 'u3', name: 'Jehanie May A. Macasawang', email: 'jehanie.macasawang@msunaawan.edu.ph', role: 'chair', title: 'DIT Department Chairperson' },
-  { id: 'u4', name: 'Lilybeth P. Coronel', email: 'lilybeth.coronel@msunaawan.edu.ph', role: 'dean', title: 'College Dean' },
+  { id: 'u4', name: 'Lilibeth P. Coronel', email: 'lilibeth.coronel@msunaawan.edu.ph', role: 'dean', title: 'College Dean' },
   { id: 'u5', name: 'Kaira Grace Bagares', email: 'kaira.bagares@msunaawan.edu.ph', role: 'staff', title: 'CBIT Staff' },
   { id: 'u6', name: '', email: 'andrea.lopez@cbit.edu', role: 'finance', title: 'Finance Office' },
   { id: 'u7', name: 'Dr. Carmen Dela Rosa', email: 'carmen.delarosa@cbit.edu', role: 'ovcf', title: 'OVCF' },

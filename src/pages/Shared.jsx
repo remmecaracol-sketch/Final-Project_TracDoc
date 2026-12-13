@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp, currentHolder, userById } from '../context/AppContext';
 import { OFFICES, ROUTE_TEMPLATES } from '../data/mockData';
@@ -26,12 +26,13 @@ export function DocumentDetail() {
   else if (isRequester && doc.status === 'released') panel = <ReceiptPanel doc={doc} />;
   else if (user.role === 'staff' && doc.status === 'to_route') panel = <RoutePanel doc={doc} />;
   else if (user.role === 'staff' && doc.status === 'ready') panel = <ReleasePanel doc={doc} />;
-  else if (!isRequester && holder === user.role && ['pending', 'under_review'].includes(doc.status)) panel = <DecisionPanel doc={doc} />;
+  const isReviewing = !isRequester && user.role !== 'staff' && holder === user.role && ['pending', 'under_review'].includes(doc.status);
+  if (!panel && isReviewing) panel = <DecisionPanel doc={doc} />;
 
   return (
     <>
       <PageHead crumb={isRequester ? 'My documents / Tracking' : 'Document'} title={doc.title} lead={`${doc.id} · ${doc.type} · ${userById(doc.requesterId)?.name}`}>
-        <StatusPill status={doc.status} />
+        {isReviewing ? <span className="pill pill-gold">Awaiting your review</span> : <StatusPill status={doc.status} />}
       </PageHead>
       {params.get('submitted') && (
         <p className="alert alert-ok" role="status">✓ Document submitted. Document code <b>{doc.id}</b>. It is now with the Department Chairperson.</p>
@@ -39,6 +40,7 @@ export function DocumentDetail() {
       {doc.status === 'returned' && (
         <p className="alert alert-warn">↩ Returned by {OFFICES[doc.returnedBy ?? doc.route[doc.step]]}. Your document code stays the same when you revise.</p>
       )}
+      {isReviewing && panel}
       <div className="two-col">
         <div>
           <section className="panel">
@@ -49,8 +51,15 @@ export function DocumentDetail() {
               <div><dt>Current office</dt><dd>{holderLabel(doc)}</dd></div>
               <div><dt>Last updated</dt><dd>{fmtDateTime(doc.updatedAt)}</dd></div>
               <div><dt>Attachments</dt><dd>
-                {doc.attachments.map((a, i) => <div key={i}>{a.dataUrl ? <a href={a.dataUrl} download={a.name}>{a.name}</a> : a.name} ({a.size} MB)</div>)}
-                {doc.endorsementLetter && <div><a href={doc.endorsementLetter.dataUrl} download={doc.endorsementLetter.name}>Endorsement: {doc.endorsementLetter.name}</a></div>}
+                {allFiles(doc).map((f, i) => (
+                  <div key={i} className="file-line">
+                    {f.dataUrl
+                      ? <a href={f.dataUrl} download={f.name}>{f.label ? `${f.label}: ` : ''}{f.name}</a>
+                      : <span>{f.label ? `${f.label}: ` : ''}{f.name}</span>}
+                    {f.size != null && <small> ({f.size} MB)</small>}
+                    {!f.dataUrl && <small className="muted"> · file not stored, ask the requestor to resubmit</small>}
+                  </div>
+                ))}
               </dd></div>
             </dl>
             <h3>Purpose</h3>
@@ -58,11 +67,13 @@ export function DocumentDetail() {
             <h3>Remarks</h3>
             <p className="remarks">{doc.remarks}</p>
           </section>
-          {panel}
-          <section className="panel">
-            <h2>Review history</h2>
-            <History doc={doc} />
-          </section>
+          {!isReviewing && panel}
+          {!isReviewing && (
+            <section className="panel">
+              <h2>Review history</h2>
+              <History doc={doc} />
+            </section>
+          )}
         </div>
         <aside className="panel">
           <h2>Document journey</h2>
@@ -112,23 +123,152 @@ function DecisionPanel({ doc }) {
   };
 
   return (
-    <section className="panel action-panel">
-      <h2>Your decision</h2>
-      {isChair && (
-        <Field label="Endorsement letter (required before approval)" error={error && !endorsementFile && !doc.endorsementLetter ? error : ''} hint="PDF or DOCX · maximum 5 MB">
-          <input type="file" accept=".pdf,.docx" onChange={(e) => { setEndorsementFile(e.target.files?.[0] || null); setError(''); }} />
-        </Field>
-      )}
-      <Field label="Remarks / decision note" error={!isChair ? error : ''} hint="Required when returning a document.">
-        <textarea rows="3" value={remarks} onChange={(e) => { setRemarks(e.target.value); setError(''); }} placeholder="e.g. Reviewed and endorsed. Supporting requirements are complete." />
-      </Field>
-      {error && isChair && <p className="error" role="alert">{error}</p>}
-      <p className="muted">Next office: <b>{next}</b>. Your decision is saved to the audit trail.</p>
-      <div className="form-actions">
-        <button className="btn btn-danger" onClick={() => decide('return')}>Return for revision</button>
-        <button className="btn btn-primary" onClick={() => decide('approve')}>{isLast ? 'Give final approval' : 'Approve & forward'}</button>
+    <section className="panel review-panel" aria-label="Review this document">
+      <div className="review-grid">
+        <DocPreview doc={doc} />
+        <div className="review-side">
+          <div>
+            <h2>Review history</h2>
+            <ul className="rv-history">
+              {[...doc.history].reverse().map((h, i) => (
+                <li key={i}>
+                  <span className="rv-check" aria-hidden="true">✓</span>
+                  <div>
+                    <strong>{h.action} by {h.by}</strong>
+                    <time>{shortDateTime(h.at)}</time>
+                    {h.remarks && <p>“{h.remarks}”</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {isChair && (
+            <Field label="Endorsement letter (required before approval)" error={error && !endorsementFile && !doc.endorsementLetter ? error : ''} hint="PDF or DOCX · maximum 5 MB">
+              <input type="file" accept=".pdf,.docx" onChange={(e) => { setEndorsementFile(e.target.files?.[0] || null); setError(''); }} />
+            </Field>
+          )}
+
+          <Field label="Remarks / decision note" error={!isChair ? error : ''} hint="Required when returning a document.">
+            <textarea rows="4" value={remarks} onChange={(e) => { setRemarks(e.target.value); setError(''); }} placeholder="e.g. Reviewed and endorsed. Supporting requirements are complete." />
+          </Field>
+          {error && isChair && (endorsementFile || doc.endorsementLetter || remarks) && <p className="error" role="alert">{error}</p>}
+
+          <div className="next-office">
+            <span>Next office</span>
+            <strong>{next}</strong>
+            <small>Your decision is saved to the audit trail.</small>
+          </div>
+        </div>
       </div>
+      <div className="review-actions">
+        <button className="btn btn-outline" onClick={() => decide('return')}>Return for revision</button>
+        <button className="btn btn-primary btn-wide" onClick={() => decide('approve')}>{isLast ? 'Give final approval' : 'Approve & forward'} <span aria-hidden="true">→</span></button>
+      </div>
+      <p className="review-foot">All decisions include your name, office, date, and review remarks.</p>
     </section>
+  );
+}
+
+const shortDateTime = (iso) => {
+  const d = new Date(iso);
+  return `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+};
+
+// Every file on the document: the attachments plus the Chairperson's endorsement letter.
+const allFiles = (doc) => [
+  ...(doc.attachments || []),
+  ...(doc.endorsementLetter ? [{ ...doc.endorsementLetter, label: 'Endorsement' }] : []),
+];
+
+// Renders a .docx in the page (scrollable, real layout) using docx-preview.
+function DocxView({ blob }) {
+  const ref = useRef(null);
+  const [state, setState] = useState('loading');
+  useEffect(() => {
+    let cancelled = false;
+    setState('loading');
+    (async () => {
+      try {
+        const { renderAsync } = await import('docx-preview');
+        if (cancelled || !ref.current) return;
+        ref.current.innerHTML = '';
+        await renderAsync(blob, ref.current, undefined, { inWrapper: true, ignoreWidth: false, ignoreHeight: false, breakPages: true });
+        const wrapper = ref.current.querySelector('.docx-wrapper');
+        const page = ref.current.querySelector('section.docx');
+        if (wrapper && page && page.offsetWidth) {
+          wrapper.style.zoom = Math.min(1, (ref.current.clientWidth - 8) / (page.offsetWidth + 60));
+        }
+        if (!cancelled) setState('ready');
+      } catch {
+        if (!cancelled) setState('error');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [blob]);
+  return (
+    <div className="dp-scroll">
+      {state === 'loading' && <p className="dp-note">Loading preview…</p>}
+      {state === 'error' && <p className="dp-note">This file couldn’t be previewed. Use Download to open it.</p>}
+      <div ref={ref} className="dp-docx" />
+    </div>
+  );
+}
+
+// Left side of the review screen: the exact uploaded file, scrollable. Switch files with the tabs.
+function DocPreview({ doc }) {
+  const files = allFiles(doc);
+  const [idx, setIdx] = useState(0);
+  const file = files[Math.min(idx, files.length - 1)];
+  const ext = (file?.name || '').split('.').pop().toLowerCase();
+  const [blob, setBlob] = useState(null);
+
+  useEffect(() => {
+    setBlob(null);
+    if (!file?.dataUrl) return undefined;
+    let cancelled = false;
+    fetch(file.dataUrl).then((r) => r.blob()).then((b) => { if (!cancelled) setBlob(b); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [file?.dataUrl]);
+
+  const pdfUrl = useMemo(() => (blob && ext === 'pdf' ? URL.createObjectURL(new Blob([blob], { type: 'application/pdf' })) : ''), [blob, ext]);
+  useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
+
+  return (
+    <div className="doc-preview">
+      {files.length > 1 && (
+        <div className="dp-tabs" role="tablist">
+          {files.map((f, i) => (
+            <button key={i} role="tab" aria-selected={i === idx} className={i === idx ? 'on' : ''} onClick={() => setIdx(i)}>
+              {f.label ? `${f.label}: ` : ''}{f.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="dp-bar">
+        <span className="dp-name">{file?.name || 'No file attached'}</span>
+        {file?.dataUrl && <a href={file.dataUrl} download={file.name}>Download</a>}
+      </div>
+      {!file?.dataUrl ? (
+        <div className="dp-stage">
+          <article className="dp-paper" aria-label="Document summary">
+            <p className="dp-college">College of Business and<br />Information Technology</p>
+            <hr />
+            <h3 className="dp-type">{doc.type}</h3>
+            <p className="dp-title">{doc.title}</p>
+            <p className="dp-label">Purpose</p>
+            <p className="dp-text">{doc.description}</p>
+          </article>
+          <p className="dp-note">The original file wasn’t saved for this document, so only the summary is shown. Ask the requestor to resubmit it.</p>
+        </div>
+      ) : ext === 'pdf' ? (
+        pdfUrl ? <iframe className="dp-frame" src={pdfUrl} title={`Preview of ${file.name}`} /> : <p className="dp-note dp-pad">Loading preview…</p>
+      ) : ext === 'docx' ? (
+        blob ? <DocxView blob={blob} /> : <p className="dp-note dp-pad">Loading preview…</p>
+      ) : (
+        <p className="dp-note dp-pad">Preview isn’t available for this file type. Use Download to open it.</p>
+      )}
+    </div>
   );
 }
 
@@ -198,10 +338,16 @@ function RevisePanel({ doc }) {
   const [file, setFile] = useState(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
-  const submit = () => {
+  const submit = async () => {
     const msg = checkFile(file);
     if (msg) return setError(msg);
-    dispatch({ type: 'resubmit', id: doc.id, note, attachments: [{ name: file.name, size: +(file.size / 1048576).toFixed(1) }] });
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    dispatch({ type: 'resubmit', id: doc.id, note, attachments: [{ name: file.name, size: +(file.size / 1048576).toFixed(1), dataUrl }] });
   };
   return (
     <section className="panel action-panel">
