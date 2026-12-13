@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STATUS, OFFICES } from '../data/mockData';
 import { currentHolder, userById } from '../context/AppContext';
@@ -142,5 +142,49 @@ export function History({ doc }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+// Full-screen viewer for a stored PDF (used for scanned copies). Esc or the backdrop closes it.
+export function PdfViewer({ file, title, onClose }) {
+  const [url, setUrl] = useState('');
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let made = '';
+    let cancelled = false;
+    fetch(file.dataUrl)
+      .then((r) => r.blob())
+      .then((b) => { if (!cancelled) { made = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); setUrl(made); } })
+      .catch(() => setFailed(true));
+    return () => { cancelled = true; if (made) URL.revokeObjectURL(made); };
+  }, [file.dataUrl]);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  return (
+    <div className="viewer-backdrop" onClick={onClose}>
+      <div className="viewer" role="dialog" aria-modal="true" aria-label={`Scanned copy: ${title || file.name}`} onClick={(e) => e.stopPropagation()}>
+        <div className="viewer-bar">
+          <div>
+            <strong>{title || 'Scanned copy'}</strong>
+            <span>{file.name}</span>
+          </div>
+          <div className="viewer-actions">
+            <a className="btn" href={file.dataUrl} download={file.name}>Download</a>
+            <button className="btn btn-primary" onClick={onClose} autoFocus>Close</button>
+          </div>
+        </div>
+        {failed ? <p className="viewer-msg">This file couldn’t be opened. Use Download instead.</p>
+          : url ? <iframe className="viewer-frame" src={url} title={`Scanned copy ${file.name}`} />
+          : <p className="viewer-msg">Loading scanned copy…</p>}
+      </div>
+    </div>
   );
 }
