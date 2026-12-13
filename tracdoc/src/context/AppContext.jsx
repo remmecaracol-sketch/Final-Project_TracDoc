@@ -72,7 +72,7 @@ function reducer(state, action) {
       const status = isLast ? 'ready' : nextRole === 'staff' ? 'to_route' : 'under_review';
       const documents = updateDoc(state, doc.id, (d) => ({
         ...d, step: isLast ? d.step : d.step + 1, status, remarks: action.remarks || d.remarks,
-        history: [...d.history, entry(isLast ? 'Final approval' : 'Approved & forwarded', action.remarks)],
+        history: [...d.history, entry(isLast ? 'Final approval' : 'Endorsed & forwarded', action.remarks)],
       }));
       let notifications = notify(state, doc.requesterId, doc.id,
         isLast ? `${doc.title} received final approval and is ready for release.` : `${doc.title} moved to ${OFFICES[nextRole]}.`);
