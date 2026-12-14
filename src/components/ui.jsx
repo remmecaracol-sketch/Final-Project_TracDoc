@@ -14,8 +14,8 @@ export function StatusPill({ status }) {
 
 export function holderLabel(doc) {
   const role = currentHolder(doc);
-  if (!role) return 'Completed';
-  return role === 'requester' ? `Requestor · ${userById(doc.requesterId)?.name}` : OFFICES[role];
+  if (!role) return doc.status === 'archived' ? 'Archived' : 'Completed';
+  return role === 'requester' ? `Requestor · ${userById(doc.requesterId)?.name || 'Unknown'}` : OFFICES[role];
 }
 
 // Short simulated network delay so loading states are visible, as with a real API.

@@ -20,7 +20,7 @@ export const USERS = [
   { id: 'u3', name: 'Jehanie May A. Macasawang', email: 'jehanie.macasawang@msunaawan.edu.ph', role: 'chair', title: 'DIT Department Chairperson' },
   { id: 'u4', name: 'Estherlina Jr. D. Pontioso', email: 'estherlina.pontioso@msunaawan.edu.ph', role: 'chair', title: 'DABM Department Chairperson' },
   { id: 'u5', name: 'Loreluz L. Estolloso', email: 'loreluz.estolloso@msunaawan.edu.ph', role: 'chancellor', title: 'DHM Department Chairperson' },
-  { id: 'u6', name: 'Lilibeth P. Coronel', email: 'lilibeth.coronel@msunaawan.edu.ph', role: 'dean', title: 'College Dean' },
+  { id: 'u6', name: 'Lilybeth P. Coronel', email: 'lilybeth.coronel@msunaawan.edu.ph', role: 'dean', title: 'College Dean' },
   { id: 'u7', name: 'Kaira Grace Bagares', email: 'kaira.bagares@msunaawan.edu.ph', role: 'staff', title: 'CBIT Staff' },
   
 ];
@@ -43,6 +43,7 @@ export const STATUS = {
   returned: { label: 'Returned', tone: 'red' },
   ready: { label: 'Ready for release', tone: 'green' },
   released: { label: 'Released', tone: 'green' },
+  archived: { label: 'Archived', tone: 'grey' },
 };
 
 const h = (at, by, office, action, remarks = '') => ({ at, by, office, action, remarks });

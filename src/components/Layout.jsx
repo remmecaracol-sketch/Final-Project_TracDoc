@@ -13,6 +13,7 @@ const NAV = {
     { to: '/app', label: 'Document register', end: true },
     { to: '/app/release', label: 'Release management' },
     { to: '/app/archive', label: 'Records archive' },
+    { to: '/app/import', label: 'Import records' },
     { to: '/app/audit', label: 'Audit trail' },
    
   ],
