@@ -7,14 +7,42 @@ const seed = () => ({ documents: DOCUMENTS, notifications: NOTIFICATIONS, userId
 function load() {
   try {
     const saved = localStorage.getItem(KEY);
-    return saved ? JSON.parse(saved) : seed();
+    if (!saved) return seed();
+    const state = JSON.parse(saved);
+    // Keep the user's own data, but add sample documents and scans that are new in the seed data.
+    const byId = new Map(state.documents.map((d) => [d.id, d]));
+    const merged = state.documents.map((d) => {
+      const s0 = DOCUMENTS.find((x) => x.id === d.id);
+      return s0?.scannedCopy && !d.scannedCopy ? { ...d, scannedCopy: s0.scannedCopy, releasedAt: s0.releasedAt } : d;
+    });
+    DOCUMENTS.forEach((d) => { if (!byId.has(d.id) && d.scannedCopy) merged.push(d); });
+    return { ...state, documents: merged };
   } catch {
     return seed();
   }
 }
 
-export const userById = (id) => USERS.find((u) => u.id === id);
+// Offices that can be the requestor when CBIT Staff add a document for them. They have no login.
+export const REQUEST_OFFICES = [
+  { id: 'office-chancellor', name: 'Chancellor', role: 'requester' },
+  { id: 'office-ovca', name: 'OVCA', role: 'requester' },
+  { id: 'office-ovcf', name: 'OVCF', role: 'requester' },
+  { id: 'office-vcaf', name: 'VCAF', role: 'requester' },
+];
+export const userById = (id) => USERS.find((u) => u.id === id) || REQUEST_OFFICES.find((o) => o.id === id);
 const firstUserOf = (role) => USERS.find((u) => u.role === role);
+// Notify the first account for a role. If the role has no account, skip the notice instead of crashing.
+const notifyRole = (state, role, docId, text) => {
+  const u = firstUserOf(role);
+  return u ? notify(state, u.id, docId, text) : state.notifications;
+};
+
+// Finance, OVCF and similar offices have no TracDoc account. CBIT Staff carry the document there
+// and record that office's decision on its behalf.
+export const isExternalOffice = (role) => !!role && !['requester', 'staff'].includes(role) && !firstUserOf(role);
+const notifyOffice = (state, role, docId, title, text) => (isExternalOffice(role)
+  ? notifyRole(state, 'staff', docId, `Waiting on ${OFFICES[role]}. Record their decision when you receive it: ${title}.`)
+  : notifyRole(state, role, docId, text));
 
 // Who holds the document right now (used by tables, queues and the timeline).
 export function currentHolder(doc) {
@@ -54,14 +82,15 @@ function reducer(state, action) {
       return { ...seed(), userId: state.userId };
 
     case 'submit': {
+      const owner = action.requesterId ? userById(action.requesterId) : me; // staff can add a document for a requestor
       const doc = {
-        ...action.data, id: action.id, requesterId: me.id,
+        ...action.data, id: action.id, requesterId: owner.id,
         submittedAt: now(), updatedAt: now(), route: [...BASE_ROUTE], step: 0, status: 'pending',
         remarks: 'Submission received. Your request will be reviewed in the order it was received.',
-        history: [entry('Submitted')],
+        history: [entry(action.requesterId ? `Added by CBIT Staff for ${owner.name}` : 'Submitted')],
       };
-      let notifications = notify(state, me.id, doc.id, `${doc.title} was submitted. Document code ${doc.id}.`);
-      notifications = notify({ notifications }, firstUserOf('chair').id, doc.id, `New request awaiting your review: ${doc.title}.`);
+      let notifications = notify(state, owner.id, doc.id, `${doc.title} was submitted. Document code ${doc.id}.`);
+      notifications = notifyRole({ notifications }, 'chair', doc.id, `New request awaiting your review: ${doc.title}.`);
       return { ...state, documents: [doc, ...state.documents], notifications };
     }
 
@@ -73,12 +102,13 @@ function reducer(state, action) {
       const documents = updateDoc(state, doc.id, (d) => ({
         ...d, step: isLast ? d.step : d.step + 1, status, remarks: action.remarks || d.remarks,
         endorsementLetter: action.endorsementLetter || d.endorsementLetter || null,
-        history: [...d.history, entry(isLast ? 'Final approval' : 'Approved & forwarded', action.remarks)],
+        history: [...d.history, entry(action.office ? `Endorsed by ${OFFICES[action.office]} (recorded by CBIT Staff)` : isLast ? 'Final endorsement' : 'Endorsed & forwarded', action.remarks)],
       }));
       let notifications = notify(state, doc.requesterId, doc.id,
-        isLast ? `${doc.title} received final approval and is ready for release.` : `${doc.title} moved to ${OFFICES[nextRole]}.`);
-      notifications = notify({ notifications }, firstUserOf(isLast ? 'staff' : nextRole).id, doc.id,
-        isLast ? `${doc.title} is ready for release.` : `New request awaiting your action: ${doc.title}.`);
+        isLast ? `${doc.title} received final endorsement and is ready for release.` : `${doc.title} moved to ${OFFICES[nextRole]}.`);
+      notifications = isLast
+        ? notifyRole({ notifications }, 'staff', doc.id, `${doc.title} is ready for release.`)
+        : notifyOffice({ notifications }, nextRole, doc.id, doc.title, `New request awaiting your action: ${doc.title}.`);
       return { ...state, documents, notifications };
     }
 
@@ -86,8 +116,8 @@ function reducer(state, action) {
       const doc = state.documents.find((d) => d.id === action.id);
       return {
         ...state,
-        documents: updateDoc(state, doc.id, (d) => ({ ...d, status: 'returned', returnedBy: me.role, remarks: action.remarks, history: [...d.history, entry('Returned for revision', action.remarks)] })),
-        notifications: notify(state, doc.requesterId, doc.id, `${doc.title} was returned for revision by ${me.title}.`),
+        documents: updateDoc(state, doc.id, (d) => ({ ...d, status: 'returned', returnedBy: action.office || me.role, remarks: action.remarks, history: [...d.history, entry(action.office ? `Returned for revision by ${OFFICES[action.office]} (recorded by CBIT Staff)` : 'Returned for revision', action.remarks)] })),
+        notifications: notify(state, doc.requesterId, doc.id, `${doc.title} was returned for revision by ${action.office ? OFFICES[action.office] : me.title}.`),
       };
     }
 
@@ -100,7 +130,7 @@ function reducer(state, action) {
           ...d, status: holder === 'staff' ? 'to_route' : 'under_review', attachments: action.attachments,
           remarks: action.note || 'Revised and resubmitted.', history: [...d.history, entry('Revised & resubmitted', action.note)],
         })),
-        notifications: notify(state, firstUserOf(holder).id, doc.id, `${doc.title} was revised and resubmitted.`),
+        notifications: notifyRole(state, holder, doc.id, `${doc.title} was revised and resubmitted.`),
       };
     }
 
@@ -115,7 +145,7 @@ function reducer(state, action) {
       }));
       let notifications = notify(state, doc.requesterId, doc.id,
         routine ? `${doc.title} is ready for release.` : `${doc.title} was verified and forwarded to ${OFFICES[tpl.offices[0]]}.`);
-      if (!routine) notifications = notify({ notifications }, firstUserOf(tpl.offices[0]).id, doc.id, `New request awaiting your action: ${doc.title}.`);
+      if (!routine) notifications = notifyOffice({ notifications }, tpl.offices[0], doc.id, doc.title, `New request awaiting your action: ${doc.title}.`);
       return { ...state, documents, notifications };
     }
 

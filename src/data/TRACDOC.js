@@ -77,11 +77,11 @@ export const DOCUMENTS = [
     attachments: [{ name: 'service-record.docx', size: 0.4 }],
     submittedAt: '2026-11-12T09:15:00', updatedAt: '2026-11-15T11:00:00',
     route: [...BASE_ROUTE], step: 2, status: 'ready', template: 'routine',
-    remarks: 'Approved. Ready for collection at the CBIT Office.',
+    remarks: 'Endorsed. Ready for collection at the CBIT Office.',
     history: [
       h('2026-11-12T09:15:00', 'Alex Reyes', 'Requestor', 'Submitted'),
-      h('2026-11-13T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Approved & forwarded'),
-      h('2026-11-14T13:30:00', 'Dr. Ramon Villanueva', 'College Dean', 'Approved & forwarded'),
+      h('2026-11-13T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded'),
+      h('2026-11-14T13:30:00', 'Dr. Ramon Villanueva', 'College Dean', 'Endorsed & forwarded'),
       h('2026-11-15T11:00:00', 'Maria Santos', 'CBIT Staff', 'Verified · Routine route'),
     ],
   },
@@ -94,7 +94,7 @@ export const DOCUMENTS = [
     route: [...BASE_ROUTE], step: 1, status: 'under_review', remarks: 'Endorsed by the Chairperson.',
     history: [
       h('2026-11-17T13:00:00', 'Lara Mendoza', 'Requestor', 'Submitted'),
-      h('2026-11-18T09:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Approved & forwarded', 'Endorsed.'),
+      h('2026-11-18T09:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded', 'Endorsed.'),
     ],
   },
   {
@@ -107,10 +107,10 @@ export const DOCUMENTS = [
     remarks: 'Budget verified by Finance.',
     history: [
       h('2026-11-10T08:00:00', 'Lara Mendoza', 'Requestor', 'Submitted'),
-      h('2026-11-11T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Approved & forwarded'),
-      h('2026-11-12T10:00:00', 'Dr. Ramon Villanueva', 'College Dean', 'Approved & forwarded'),
+      h('2026-11-11T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded'),
+      h('2026-11-12T10:00:00', 'Dr. Ramon Villanueva', 'College Dean', 'Endorsed & forwarded'),
       h('2026-11-13T09:00:00', 'Maria Santos', 'CBIT Staff', 'Verified · Funded activity route'),
-      h('2026-11-16T15:00:00', 'Andrea Lopez', 'Finance Office', 'Approved & forwarded', 'Budget verified.'),
+      h('2026-11-16T15:00:00', 'Andrea Lopez', 'Finance Office', 'Endorsed & forwarded', 'Budget verified.'),
     ],
   },
   {
@@ -123,8 +123,8 @@ export const DOCUMENTS = [
     remarks: 'Released as a digital copy.',
     history: [
       h('2026-11-03T08:00:00', 'Lara Mendoza', 'Requestor', 'Submitted'),
-      h('2026-11-04T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Approved & forwarded'),
-      h('2026-11-05T10:00:00', 'Dr. Ramon Villanueva', 'College Dean', 'Approved & forwarded'),
+      h('2026-11-04T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded'),
+      h('2026-11-05T10:00:00', 'Dr. Ramon Villanueva', 'College Dean', 'Endorsed & forwarded'),
       h('2026-11-06T10:00:00', 'Maria Santos', 'CBIT Staff', 'Verified · Routine route'),
       h('2026-11-07T16:00:00', 'Maria Santos', 'CBIT Staff', 'Released', 'Digital copy sent.'),
     ],

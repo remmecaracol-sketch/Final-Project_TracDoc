@@ -92,7 +92,7 @@ export function RequesterDashboard() {
             <StatCard label="Total submitted" value={docs.length} note="All academic requests" tone="navy" />
             <StatCard label="Pending" value={count('pending')} note="Awaiting initial review" tone="gold" />
             <StatCard label="Under review" value={count('under_review', 'to_route')} note="Moving through offices" tone="blue" />
-            <StatCard label="Approved" value={count('ready', 'released', 'received')} note={`Including ${count('released', 'received')} released`} tone="green" />
+            <StatCard label="Endorsed" value={count('ready', 'released', 'received')} note={`Including ${count('released', 'received')} released`} tone="green" />
             <StatCard label="Returned" value={returned.length} note="Revision needed" tone="red" />
           </div>
           <DocumentsTable docs={docs} hideAction />

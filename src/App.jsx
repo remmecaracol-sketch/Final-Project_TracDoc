@@ -3,7 +3,7 @@ import { useApp } from './context/AppContext';
 import Layout from './components/Layout';
 import { SignIn, ForgotPassword, ResetPassword } from './pages/auth/Auth';
 import { RequesterDashboard, MyDocuments, SubmitDocument } from './pages/Requester';
-import { ReviewQueue, StaffRegister, ReleaseManagement, AuditTrail, RecordsArchive } from './pages/Offices';
+import { ReviewQueue, StaffRegister, ReleaseManagement, AuditTrail, RecordsArchive, ImportRecords, StaffAddDocument } from './pages/Offices';
 import { DocumentDetail, Track, Notifications, NotFound } from './pages/Shared';
 
 // The overview page depends on who is signed in.
@@ -35,6 +35,8 @@ export default function App() {
         <Route path="track" element={<Track />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="release" element={<Only role="staff"><ReleaseManagement /></Only>} />
+        <Route path="add" element={<Only role="staff"><StaffAddDocument /></Only>} />
+        <Route path="import" element={<Only role="staff"><ImportRecords /></Only>} />
         <Route path="archive" element={<Only role="staff"><RecordsArchive /></Only>} />
         <Route path="audit" element={<Only role="staff"><AuditTrail /></Only>} />
         <Route path="*" element={<NotFound />} />

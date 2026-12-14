@@ -110,7 +110,7 @@ export function Journey({ doc }) {
       else if (i === doc.step && holder === role) state = 'current';
       return { key: role + i, label: `${OFFICES[role]} ${role === 'staff' ? 'verification' : 'review'}`, state };
     }),
-    { key: 'ready', label: 'Approved · ready for release', state: doc.status === 'ready' ? 'current' : ['released', 'received'].includes(doc.status) ? 'done' : 'pending' },
+    { key: 'ready', label: 'Endorsed · ready for release', state: doc.status === 'ready' ? 'current' : ['released', 'received'].includes(doc.status) ? 'done' : 'pending' },
     { key: 'released', label: 'Document released', state: doc.status === 'released' ? 'current' : doc.status === 'received' ? 'done' : 'pending' },
   ];
   const icon = { done: '✓', current: '●', returned: '↩', pending: '○' };

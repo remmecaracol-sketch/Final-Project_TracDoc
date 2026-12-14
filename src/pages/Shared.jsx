@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useApp, currentHolder, userById } from '../context/AppContext';
+import { useApp, currentHolder, userById, isExternalOffice } from '../context/AppContext';
 import { OFFICES, ROUTE_TEMPLATES } from '../data/mockData';
 import { PageHead, StatusPill, Journey, History, Empty, fmtDateTime, holderLabel } from '../components/ui';
 import { Field, checkFile } from './Requester';
@@ -26,21 +26,31 @@ export function DocumentDetail() {
   else if (isRequester && doc.status === 'released') panel = <ReceiptPanel doc={doc} />;
   else if (user.role === 'staff' && doc.status === 'to_route') panel = <RoutePanel doc={doc} />;
   else if (user.role === 'staff' && doc.status === 'ready') panel = <ReleasePanel doc={doc} />;
+  else if (user.role === 'staff' && doc.status === 'under_review' && isExternalOffice(holder)) panel = <ExternalOfficePanel doc={doc} office={holder} />;
   const isReviewing = !isRequester && user.role !== 'staff' && holder === user.role && ['pending', 'under_review'].includes(doc.status);
   if (!panel && isReviewing) panel = <DecisionPanel doc={doc} />;
+  // CBIT Staff get the same preview workspace as reviewers, with their own action form beside it.
+  const isStaffView = user.role === 'staff' && (!!panel || allFiles(doc).length > 0);
+  const inWorkspace = isReviewing || isStaffView;
 
   return (
     <>
-      <PageHead crumb={isRequester ? 'My documents / Tracking' : 'Document'} title={doc.title} lead={`${doc.id} · ${doc.type} · ${userById(doc.requesterId)?.name}`}>
-        {isReviewing ? <span className="pill pill-gold">Awaiting your review</span> : <StatusPill status={doc.status} />}
+      <PageHead crumb={isRequester ? 'My documents / Tracking' : 'Document'} title={doc.title} lead={`${doc.id} · ${doc.type} · ${userById(doc.requesterId)?.name || (doc.imported ? 'Imported record' : '—')}`}>
+        {isReviewing ? <span className="pill pill-gold">Awaiting your review</span>
+          : isStaffView && panel ? <span className="pill pill-gold">Awaiting your action</span>
+          : <StatusPill status={doc.status} />}
       </PageHead>
       {params.get('submitted') && (
         <p className="alert alert-ok" role="status">✓ Document submitted. Document code <b>{doc.id}</b>. It is now with the Department Chairperson.</p>
+      )}
+      {doc.imported && (
+        <p className="alert alert-warn">Imported record from the Excel logbook. Only the document code, content, date, and type were imported, so there is no file or review history.</p>
       )}
       {doc.status === 'returned' && (
         <p className="alert alert-warn">↩ Returned by {OFFICES[doc.returnedBy ?? doc.route[doc.step]]}. Your document code stays the same when you revise.</p>
       )}
       {isReviewing && panel}
+      {isStaffView && <StaffWorkspace doc={doc}>{panel}</StaffWorkspace>}
       <div className="two-col">
         <div>
           <section className="panel">
@@ -68,8 +78,8 @@ export function DocumentDetail() {
             <h3>Remarks</h3>
             <p className="remarks">{doc.remarks}</p>
           </section>
-          {!isReviewing && panel}
-          {!isReviewing && (
+          {!inWorkspace && panel}
+          {!inWorkspace && (
             <section className="panel">
               <h2>Review history</h2>
               <History doc={doc} />
@@ -78,7 +88,7 @@ export function DocumentDetail() {
         </div>
         <aside className="panel">
           <h2>Document journey</h2>
-          <Journey doc={doc} />
+          {doc.imported ? <p className="muted">Archived record. It did not go through TracDoc’s review route.</p> : <Journey doc={doc} />}
         </aside>
       </div>
     </>
@@ -128,21 +138,7 @@ function DecisionPanel({ doc }) {
       <div className="review-grid">
         <DocPreview doc={doc} />
         <div className="review-side">
-          <div>
-            <h2>Review history</h2>
-            <ul className="rv-history">
-              {[...doc.history].reverse().map((h, i) => (
-                <li key={i}>
-                  <span className="rv-check" aria-hidden="true">✓</span>
-                  <div>
-                    <strong>{h.action} by {h.by}</strong>
-                    <time>{shortDateTime(h.at)}</time>
-                    {h.remarks && <p>“{h.remarks}”</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <HistoryList doc={doc} />
 
           {isChair && (
             <Field label="Endorsement letter (required before approval)" error={error && !endorsementFile && !doc.endorsementLetter ? error : ''} hint="PDF or DOCX · maximum 5 MB">
@@ -164,9 +160,44 @@ function DecisionPanel({ doc }) {
       </div>
       <div className="review-actions">
         <button className="btn btn-outline" onClick={() => decide('return')}>Return for revision</button>
-        <button className="btn btn-primary btn-wide" onClick={() => decide('approve')}>{isLast ? 'Give final approval' : 'Approve & forward'} <span aria-hidden="true">→</span></button>
+        <button className="btn btn-primary btn-wide" onClick={() => decide('approve')}>{isLast ? 'Give final endorsement' : 'Endorse & forward'} <span aria-hidden="true">→</span></button>
       </div>
       <p className="review-foot">All decisions include your name, office, date, and review remarks.</p>
+    </section>
+  );
+}
+
+function HistoryList({ doc }) {
+  return (
+    <div>
+      <h2>Review history</h2>
+      <ul className="rv-history">
+        {[...doc.history].reverse().map((h, i) => (
+          <li key={i}>
+            <span className="rv-check" aria-hidden="true">✓</span>
+            <div>
+              <strong>{h.action} by {h.by}</strong>
+              <time>{shortDateTime(h.at)}</time>
+              {h.remarks && <p>“{h.remarks}”</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Preview on the left, history and the action form on the right. Used by CBIT Staff.
+function StaffWorkspace({ doc, children }) {
+  return (
+    <section className="panel review-panel" aria-label="Document workspace">
+      <div className="review-grid">
+        <DocPreview doc={doc} />
+        <div className="review-side">
+          <HistoryList doc={doc} />
+          {children}
+        </div>
+      </div>
     </section>
   );
 }
@@ -274,6 +305,37 @@ function DocPreview({ doc }) {
   );
 }
 
+// Offices without a TracDoc account (Finance, OVCF): CBIT Staff record the decision they bring back.
+function ExternalOfficePanel({ doc, office }) {
+  const { dispatch } = useApp();
+  const navigate = useNavigate();
+  const [remarks, setRemarks] = useState('');
+  const [error, setError] = useState('');
+  const isLast = doc.step === doc.route.length - 1;
+  const next = isLast ? 'CBIT Staff (release)' : OFFICES[doc.route[doc.step + 1]];
+
+  const decide = (type) => {
+    if (type === 'return' && remarks.trim().length < 10) return setError('Explain what the requestor must change (at least 10 characters).');
+    dispatch({ type, id: doc.id, office, remarks: remarks.trim() });
+    navigate('/app');
+  };
+
+  return (
+    <section className="panel action-panel">
+      <h2>Record {OFFICES[office]} decision</h2>
+      <p className="muted">The {OFFICES[office]} does not use TracDoc. Record what they decided once the document comes back to you.</p>
+      <Field label="Remarks / decision note" error={error} hint="Required when the office returns the document.">
+        <textarea rows="3" value={remarks} onChange={(e) => { setRemarks(e.target.value); setError(''); }} placeholder="e.g. Budget approved and signed by the Finance Office." />
+      </Field>
+      <div className="next-office"><span>Next office</span><strong>{next}</strong></div>
+      <div className="review-actions">
+        <button className="btn btn-outline" onClick={() => decide('return')}>Office returned it</button>
+        <button className="btn btn-primary" onClick={() => decide('approve')}>Office approved →</button>
+      </div>
+    </section>
+  );
+}
+
 function RoutePanel({ doc }) {
   const { dispatch } = useApp();
   const navigate = useNavigate();
@@ -319,7 +381,7 @@ function ReleasePanel({ doc }) {
   const [scan, setScan] = useState(null);
   const [date, setDate] = useState(todayISO());
   const [method, setMethod] = useState('Digital copy + collection at CBIT Office');
-  const [remarks, setRemarks] = useState('Approved document is available. Bring your institutional ID when collecting the signed original.');
+  const [remarks, setRemarks] = useState('Endorsed document is available. Bring your institutional ID when collecting the signed original.');
   const [notify, setNotify] = useState(true);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
