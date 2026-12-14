@@ -1,18 +1,167 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp, currentHolder, userById } from '../context/AppContext';
-import { OFFICES, STATUS, DOCUMENT_TYPES } from '../data/mockData';
+import { useApp, currentHolder, userById, nextTrackingCode } from '../context/AppContext';
+import { OFFICES, STATUS, DOCUMENT_TYPES, DEPARTMENTS, USERS } from '../data/mockData';
 import { PageHead, StatCard, DocTable, StatusPill, Empty, Loading, useFakeLoading, codeLink, fmtDate, fmtDateTime, holderLabel, PdfViewer } from '../components/ui';
+import { Field } from './Requester';
 
 const requesterName = (d) => userById(d.requesterId)?.name;
-const scanCell = (onView) => (d) => (d.scannedCopy?.dataUrl
-  ? (
+const MAX_SCAN_MB = 10;
+const readAsDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+});
+// Returns an error message, or '' when the scanned copy is acceptable.
+function checkScan(file) {
+  if (!file) return 'Choose the scanned copy.';
+  if (!/\.pdf$/i.test(file.name)) return `“${file.name}” is not a PDF. The scanned copy must be a PDF file.`;
+  if (file.size > MAX_SCAN_MB * 1024 * 1024) return `“${file.name}” is ${(file.size / 1048576).toFixed(1)} MB. The limit is ${MAX_SCAN_MB} MB.`;
+  return '';
+}
+const toScan = async (file) => ({ name: file.name, size: +(file.size / 1048576).toFixed(1), dataUrl: await readAsDataUrl(file) });
+
+// "Scanned copy" cell: View / Download / Replace when there is a scan, "+ Add scan" when there is none.
+function ScanCell({ doc, onView, onMessage }) {
+  const { dispatch } = useApp();
+  const inputRef = useRef(null);
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const msg = checkScan(file);
+    if (msg) return onMessage({ type: 'warn', text: msg });
+    try {
+      dispatch({ type: 'attachScan', id: doc.id, scannedCopy: await toScan(file) });
+      onMessage({ type: 'ok', text: `Scanned copy saved to ${doc.id}.` });
+    } catch {
+      onMessage({ type: 'warn', text: 'The file could not be read. Please try again.' });
+    }
+  };
+  return (
     <span className="scan-links">
-      <button className="link-act" onClick={() => onView(d)}>View</button>
-      <a href={d.scannedCopy.dataUrl} download={d.scannedCopy.name}>Download</a>
+      {doc.scannedCopy?.dataUrl ? (
+        <>
+          <button className="link-act" onClick={() => onView(doc)}>View</button>
+          <a href={doc.scannedCopy.dataUrl} download={doc.scannedCopy.name}>Download</a>
+          <button className="link-act" onClick={() => inputRef.current?.click()}>Replace</button>
+        </>
+      ) : (
+        <button className="link-act" onClick={() => inputRef.current?.click()}>+ Add attachment</button>
+      )}
+      <input ref={inputRef} type="file" accept=".pdf,application/pdf" hidden onChange={pick} aria-label={`Scanned copy for ${doc.id}`} />
     </span>
-  )
-  : <span className="muted">—</span>);
+  );
+}
+
+// CBIT Staff records a document for a requestor, optionally with its scanned copy.
+function AddDocumentModal({ onClose, onAdded }) {
+  const { state, dispatch } = useApp();
+  const requesters = USERS.filter((u) => u.role === 'requester');
+  const [form, setForm] = useState({ requesterId: '', title: '', type: '', department: '', description: '' });
+  const [file, setFile] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  const set = (k) => (e) => {
+    const value = e.target.value;
+    setForm((f) => {
+      const next = { ...f, [k]: value };
+      if (k === 'requesterId' && !f.department) next.department = userById(value)?.department ?? '';
+      return next;
+    });
+    setErrors((x) => ({ ...x, [k]: '' }));
+  };
+
+  const onFile = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) { setFile(null); setErrors((x) => ({ ...x, file: '' })); return; }
+    const msg = checkScan(f);
+    setErrors((x) => ({ ...x, file: msg }));
+    setFile(msg ? null : f);
+  };
+
+  const submit = async (ev) => {
+    ev.preventDefault();
+    const e = {};
+    if (!form.requesterId) e.requesterId = 'Choose the requestor.';
+    if (form.title.trim().length < 5) e.title = 'Enter a title of at least 5 characters.';
+    if (!form.type) e.type = 'Choose a document type.';
+    if (!form.department) e.department = 'Choose a department.';
+    if (form.description.trim().length < 15) e.description = 'Describe the purpose in at least 15 characters.';
+    if (errors.file) e.file = errors.file;
+    setErrors(e);
+    if (Object.keys(e).length) return;
+    setSaving(true);
+    try {
+      const id = nextTrackingCode(state.documents);
+      dispatch({
+        type: 'staffAdd', id,
+        data: {
+          ...form, title: form.title.trim(), description: form.description.trim(),
+          recipient: 'Department Chairperson', attachments: [], scannedCopy: file ? await toScan(file) : null,
+        },
+      });
+      onAdded(id);
+      onClose();
+    } catch {
+      setSaving(false);
+      setErrors({ file: 'The file could not be read. Please try again.' });
+    }
+  };
+
+  return (
+    <div className="viewer-backdrop" onClick={onClose}>
+      <form className="modal form" role="dialog" aria-modal="true" aria-label="Add document" onClick={(e) => e.stopPropagation()} onSubmit={submit} noValidate>
+        <h2>Add document</h2>
+        <p className="muted">Record a document received at the CBIT office. A document code is generated after saving.</p>
+        <Field label="Requestor" error={errors.requesterId}>
+          <select value={form.requesterId} onChange={set('requesterId')}>
+            <option value="">Choose the requestor</option>
+            {requesters.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Document title" error={errors.title}>
+          <input value={form.title} onChange={set('title')} placeholder="e.g. Student leadership seminar" />
+        </Field>
+        <div className="row">
+          <Field label="Document type" error={errors.type}>
+            <select value={form.type} onChange={set('type')}>
+              <option value="">Choose a type</option>
+              {DOCUMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </Field>
+          <Field label="Department" error={errors.department}>
+            <select value={form.department} onChange={set('department')}>
+              <option value="">Choose a department</option>
+              {DEPARTMENTS.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </Field>
+        </div>
+        <Field label="Description / purpose" error={errors.description}>
+          <textarea rows="3" value={form.description} onChange={set('description')} />
+        </Field>
+        <Field label="Scanned copy (optional)" error={errors.file} hint="PDF · maximum 10 MB. You can also add it later from the table.">
+          <input type="file" accept=".pdf,application/pdf" onChange={onFile} />
+        </Field>
+        {file && <p className="ok">✓ {file.name} · {(file.size / 1048576).toFixed(1)} MB · Ready to save</p>}
+        <div className="form-actions">
+          <button type="button" className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save document'}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
 
 // Chairperson, Dean, Finance, OVCF and Chancellor share this queue.
 export function ReviewQueue() {
@@ -32,7 +181,7 @@ export function ReviewQueue() {
         <>
           <div className="stats stats-3">
             <StatCard label="Awaiting review" value={queue.length} note="Oldest received first" tone="gold" />
-            <StatCard label="Endorsed & forwarded" value={approved} note="Recorded in the audit trail" tone="green" />
+            <StatCard label="Approved & forwarded" value={approved} note="Recorded in the audit trail" tone="green" />
             <StatCard label="Returned for revision" value={returned} note="Sent back to requestors" tone="red" />
           </div>
           <section className="panel">
@@ -80,6 +229,8 @@ export function StaffRegister() {
   const [to, setTo] = useState('');
   const [scan, setScan] = useState('all');
   const [viewing, setViewing] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [msg, setMsg] = useState(null);
   const docs = state.documents;
   const count = (...s) => docs.filter((d) => s.includes(d.status)).length;
 
@@ -121,8 +272,16 @@ export function StaffRegister() {
             </div>
           )}
           <section className="panel">
-            <h2>All documents</h2>
+            <div className="panel-head">
+              <h2>All documents</h2>
+              <button className="btn btn-primary" onClick={() => setAdding(true)}>+ Add document</button>
+            </div>
             <p className="muted">{shown.length} of {docs.length} records</p>
+            {msg && (
+              <p className={`alert ${msg.type === 'ok' ? 'alert-ok' : 'alert-warn'}`} role="status">
+                {msg.text} <button className="link-act" onClick={() => setMsg(null)}>Dismiss</button>
+              </p>
+            )}
             <div className="filters-wide">
               <input type="search" className="grow" placeholder="Search document code, title, or requestor" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
               <select value={office} onChange={(e) => setOffice(e.target.value)} aria-label="Filter by office">
@@ -157,19 +316,15 @@ export function StaffRegister() {
                   { key: 'by', label: 'Requestor', render: requesterName },
                   { key: 'office', label: 'Current office', render: holderLabel },
                   { key: 'status', label: 'Status', render: (d) => <StatusPill status={d.status} /> },
-                  { key: 'scan', label: 'Scanned copy', render: scanCell(setViewing) },
+                  { key: 'scan', label: 'Scanned copy', render: (d) => <ScanCell doc={d} onView={setViewing} onMessage={setMsg} /> },
                 ]}
-                action={(d) => (
-                  <Link className="row-link" to={`/app/documents/${d.id}`}>
-                    {d.status === 'to_route' ? 'Route' : d.status === 'ready' ? 'Release' : 'View'}
-                  </Link>
-                )}
               />
             )}
           </section>
         </>
       )}
       {viewing && <PdfViewer file={viewing.scannedCopy} title={`${viewing.id} · ${viewing.title}`} onClose={() => setViewing(null)} />}
+      {adding && <AddDocumentModal onClose={() => setAdding(false)} onAdded={(id) => setMsg({ type: 'ok', text: `Document added. Document code ${id}.` })} />}
     </>
   );
 }

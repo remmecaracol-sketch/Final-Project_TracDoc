@@ -73,7 +73,7 @@ function reducer(state, action) {
       const documents = updateDoc(state, doc.id, (d) => ({
         ...d, step: isLast ? d.step : d.step + 1, status, remarks: action.remarks || d.remarks,
         endorsementLetter: action.endorsementLetter || d.endorsementLetter || null,
-        history: [...d.history, entry(isLast ? 'Final approval' : 'Endorsed & forwarded', action.remarks)],
+        history: [...d.history, entry(isLast ? 'Final approval' : 'Approved & forwarded', action.remarks)],
       }));
       let notifications = notify(state, doc.requesterId, doc.id,
         isLast ? `${doc.title} received final approval and is ready for release.` : `${doc.title} moved to ${OFFICES[nextRole]}.`);
@@ -125,6 +125,31 @@ function reducer(state, action) {
         ...state,
         documents: updateDoc(state, doc.id, (d) => ({ ...d, status: 'released', remarks: action.remarks, scannedCopy: action.scannedCopy || d.scannedCopy || null, releasedAt: action.releaseDate || now(), history: [...d.history, entry(`Released · ${action.method}`, action.remarks)] })),
         notifications: action.notify ? notify(state, doc.requesterId, doc.id, `${doc.title} has been released. ${action.remarks}`) : state.notifications,
+      };
+    }
+
+    // CBIT Staff records a document on behalf of a requestor (e.g. a paper request handed in at the office).
+    case 'staffAdd': {
+      const requester = userById(action.data.requesterId);
+      const doc = {
+        ...action.data, id: action.id,
+        submittedAt: now(), updatedAt: now(), route: [...BASE_ROUTE], step: 0, status: 'pending',
+        remarks: 'Document received and recorded by CBIT Staff. It will be reviewed in the order it was received.',
+        history: [entry('Added by CBIT Staff')],
+      };
+      let notifications = notify(state, requester.id, doc.id, `${doc.title} was recorded by CBIT Staff. Document code ${doc.id}.`);
+      notifications = notify({ notifications }, firstUserOf('chair').id, doc.id, `New request awaiting your review: ${doc.title}.`);
+      return { ...state, documents: [doc, ...state.documents], notifications };
+    }
+
+    // CBIT Staff adds or replaces the scanned copy of any document.
+    case 'attachScan': {
+      return {
+        ...state,
+        documents: updateDoc(state, action.id, (d) => ({
+          ...d, scannedCopy: action.scannedCopy,
+          history: [...d.history, entry(d.scannedCopy ? 'Scanned copy replaced' : 'Scanned copy added')],
+        })),
       };
     }
 
