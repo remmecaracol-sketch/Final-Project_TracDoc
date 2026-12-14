@@ -24,7 +24,7 @@ export function ReviewQueue() {
         <>
           <div className="stats stats-3">
             <StatCard label="Awaiting review" value={queue.length} note="Oldest received first" tone="gold" />
-            <StatCard label="Endorsed & forwarded" value={approved} note="Recorded in the audit trail" tone="green" />
+            <StatCard label="Approved & forwarded" value={approved} note="Recorded in the audit trail" tone="green" />
             <StatCard label="Returned for revision" value={returned} note="Sent back to requestors" tone="red" />
           </div>
           <section className="panel">
@@ -127,11 +127,6 @@ export function StaffRegister() {
                   { key: 'office', label: 'Current office', render: holderLabel },
                   { key: 'status', label: 'Status', render: (d) => <StatusPill status={d.status} /> },
                 ]}
-                action={(d) => (
-                  <Link className="row-link" to={`/app/documents/${d.id}`}>
-                    {d.status === 'to_route' ? 'Route' : d.status === 'ready' ? 'Release' : 'View'}
-                  </Link>
-                )}
               />
             )}
           </section>
