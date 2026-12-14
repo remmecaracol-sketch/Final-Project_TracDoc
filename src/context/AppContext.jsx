@@ -20,13 +20,13 @@ const firstUserOf = (role) => USERS.find((u) => u.role === role);
 export function currentHolder(doc) {
   if (doc.status === 'returned') return 'requester';
   if (['to_route', 'ready', 'released'].includes(doc.status)) return 'staff';
-  if (doc.status === 'received') return null;
+  if (['received', 'archived'].includes(doc.status)) return null;
   return doc.route[doc.step];
 }
 
 // Next document code, e.g. TD-2026-0149. Computed before dispatch so the reducer stays pure.
 export function nextTrackingCode(documents) {
-  const next = Math.max(0, ...documents.map((d) => Number(d.id.slice(-4)))) + 1;
+  const next = Math.max(0, ...documents.filter((d) => /^TD-\d{4}-\d{4}$/.test(d.id)).map((d) => Number(d.id.slice(-4)))) + 1;
   return `TD-${new Date().getFullYear()}-${String(next).padStart(4, '0')}`;
 }
 
@@ -128,36 +128,23 @@ function reducer(state, action) {
       };
     }
 
-    // CBIT Staff records a document on behalf of a requestor (e.g. a paper request handed in at the office).
-    case 'staffAdd': {
-      const requester = userById(action.data.requesterId);
-      const doc = {
-        ...action.data, id: action.id,
-        submittedAt: now(), updatedAt: now(), route: [...BASE_ROUTE], step: 0, status: 'pending',
-        remarks: 'Document received and recorded by CBIT Staff. It will be reviewed in the order it was received.',
-        history: [entry('Added by CBIT Staff')],
-      };
-      let notifications = notify(state, requester.id, doc.id, `${doc.title} was recorded by CBIT Staff. Document code ${doc.id}.`);
-      notifications = notify({ notifications }, firstUserOf('chair').id, doc.id, `New request awaiting your review: ${doc.title}.`);
-      return { ...state, documents: [doc, ...state.documents], notifications };
-    }
-
-    // CBIT Staff adds or replaces the scanned copy of any document.
-    case 'attachScan': {
-      return {
-        ...state,
-        documents: updateDoc(state, action.id, (d) => ({
-          ...d, scannedCopy: action.scannedCopy,
-          history: [...d.history, entry(d.scannedCopy ? 'Scanned copy replaced' : 'Scanned copy added')],
-        })),
-      };
-    }
-
     case 'confirmReceipt':
       return {
         ...state,
         documents: updateDoc(state, action.id, (d) => ({ ...d, status: 'received', remarks: 'Receipt confirmed by the requestor.', history: [...d.history, entry('Receipt confirmed')] })),
       };
+
+    case 'importRecords': {
+      const have = new Set(state.documents.map((d) => d.id.toUpperCase()));
+      const added = action.records.filter((r) => !have.has(r.id.toUpperCase())).map((r) => ({
+        id: r.id, title: r.content || r.title, type: r.type, department: '—', requesterId: null,
+        description: r.title, attachments: [], imported: true,
+        submittedAt: r.date, updatedAt: r.date, route: [], step: 0, status: 'archived',
+        remarks: 'Imported from the Excel logbook.',
+        history: [entry('Imported from Excel logbook', action.source)],
+      }));
+      return { ...state, documents: [...state.documents, ...added] };
+    }
 
     case 'markRead':
       return { ...state, notifications: state.notifications.map((n) => (n.userId === state.userId && (!action.id || n.id === action.id) ? { ...n, read: true } : n)) };
