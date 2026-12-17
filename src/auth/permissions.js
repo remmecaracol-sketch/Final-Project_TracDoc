@@ -64,5 +64,4 @@ export const NAV_ITEMS = [
   { label: 'Records archive', to: '/app/archive', permission: 'records.archive' },
   { label: 'Import records', to: '/app/import', permission: 'records.import' },
   { label: 'Audit trail', to: '/app/audit', permission: 'audit.view' },
-  { label: 'Track document', to: '/app/track', permission: 'document.track' },
 ];
