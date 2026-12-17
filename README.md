@@ -85,7 +85,7 @@ driven by `src/auth/permissions.js`.
 |---|---|---|---|
 | Requestor | `/app/requestor` | alex.reyes@cbit.edu | Requestor@2026 |
 | Department Chairperson | `/app/chairperson` | jehanie.macasawang@msunaawan.edu.ph | Chairperson@2026 |
-| College Dean | `/app/dean` | lilybeth.coronel@msunaawan.edu.ph | Dean@2026 |
+| College Dean | `/app/dean` | lilibeth.coronel@msunaawan.edu.ph | Dean@2026 |
 | CBIT Staff | `/app/cbit-staff` | kaira.bagares@msunaawan.edu.ph | CBITStaff@2026 |
 | Other Office Staff (Chancellor) | `/app/office` | loreluz.estolloso@msunaawan.edu.ph | OfficeStaff@2026 |
 
