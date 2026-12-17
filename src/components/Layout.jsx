@@ -20,7 +20,7 @@ export default function Layout() {
   // Only the entries this role is allowed to use.
   const links = NAV_ITEMS
     .filter((l) => l.home || can(user, l.permission))
-    .map((l) => (l.home ? { ...l, to: home, label: HOME_LABEL[user.role] ?? 'Review queue' } : l));
+    .map((l) => (l.home ? { ...l, to: home, label: HOME_LABEL[user.role] ?? 'Overview' } : l));
   const canNotify = can(user, 'notifications.view');
   const unread = state.notifications.filter((n) => n.userId === user.id && !n.read).length;
 
