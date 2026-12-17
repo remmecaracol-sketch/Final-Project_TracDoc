@@ -7,7 +7,7 @@ import { DEMO_PASSWORD } from '../data/mockData';
 export const DEMO_ACCOUNTS = [
   { role: 'requester', label: 'Requestor', email: 'alex.reyes@cbit.edu', password: 'Requestor@2026' },
   { role: 'chair', label: 'Chairperson', email: 'jehanie.macasawang@msunaawan.edu.ph', password: 'Chairperson@2026' },
-  { role: 'dean', label: 'College Dean', email: 'lilybeth.coronel@msunaawan.edu.ph', password: 'Dean@2026' },
+  { role: 'dean', label: 'College Dean', email: 'Lilibeth.coronel@msunaawan.edu.ph', password: 'Dean@2026' },
   { role: 'staff', label: 'CBIT Staff', email: 'kaira.bagares@msunaawan.edu.ph', password: 'CBITStaff@2026' },
   { role: 'chancellor', label: 'Other Office Staff', email: 'loreluz.estolloso@msunaawan.edu.ph', password: 'OfficeStaff@2026' },
 ];

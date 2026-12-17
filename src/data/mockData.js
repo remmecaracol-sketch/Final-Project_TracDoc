@@ -21,7 +21,7 @@ export const USERS = [
   { id: 'u3', name: 'Jehanie May A. Macasawang', email: 'jehanie.macasawang@msunaawan.edu.ph', role: 'chair', title: 'DIT Department Chairperson', department: "Department of Information Technology" },
   { id: 'u4', name: 'Estherlina Jr. D. Pontioso', email: 'estherlina.pontioso@msunaawan.edu.ph', role: 'chair', title: 'DABM Department Chairperson', department: "Department of Accountancy and Business Management" },
   { id: 'u5', name: 'Loreluz L. Estolloso', email: 'loreluz.estolloso@msunaawan.edu.ph', role: 'chancellor', title: 'DHM Department Chairperson' },
-  { id: 'u6', name: 'Lilybeth P. Coronel', email: 'lilybeth.coronel@msunaawan.edu.ph', role: 'dean', title: 'College Dean' },
+  { id: 'u6', name: 'Lilibeth P. Coronel', email: 'Lilibeth.coronel@msunaawan.edu.ph', role: 'dean', title: 'College Dean' },
   { id: 'u7', name: 'Kaira Grace Bagares', email: 'kaira.bagares@msunaawan.edu.ph', role: 'staff', title: 'CBIT Staff' },
 ];
 

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { DOCUMENTS, NOTIFICATIONS, USERS, OFFICES, BASE_ROUTE, ROUTE_TEMPLATES } from '../data/mockData';
 
-const KEY = 'tracdoc-state-v3';
+const KEY = 'tracdoc-state-v4';
 const seed = () => ({ documents: DOCUMENTS, notifications: NOTIFICATIONS, userId: null });
 
 function load() {
