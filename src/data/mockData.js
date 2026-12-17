@@ -25,7 +25,7 @@ export const USERS = [
   { id: 'u7', name: 'Kaira Grace Bagares', email: 'kaira.bagares@msunaawan.edu.ph', role: 'staff', title: 'CBIT Staff' },
 ];
 
-export const DOCUMENT_TYPES = ['Activity proposal', 'Research request', 'Certificate', 'Endorsement'];
+export const DOCUMENT_TYPES = ['Detailed Activity Design', 'Communication Letter', 'Request Form', 'Certification', 'Memorandum', 'Activity Accomplishment Report', 'Attendance Sheet', 'Activity Evaluation Form'];
 export const DEPARTMENTS = ["Department of Accountancy and Business Management","Department of Hospitality Management","Department of Information Technology"];
 
 // Every document passes these offices first. CBIT Staff then picks a template.
@@ -56,7 +56,7 @@ const SCAN_TD_2026_0105 = 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb
 
 export const DOCUMENTS = [
   {
-    id: 'TD-2026-0148', title: 'Student leadership seminar', type: 'Activity proposal',
+    id: 'MSUN-CBIT-DAD-001-2026-REV00', title: 'Student leadership seminar', type: 'Detailed Activity Design',
     department: "Department of Information Technology", requesterId: 'u1',
     description: 'Request for approval of the CBIT student leadership seminar, including the proposed program and itemized budget.',
     attachments: [{ name: 'seminar-proposal.pdf', size: 1.8 }],
@@ -65,7 +65,7 @@ export const DOCUMENTS = [
     history: [h('2026-11-18T08:30:00', 'Alex Reyes', 'Requestor', 'Submitted')],
   },
   {
-    id: 'TD-2026-0139', title: 'Research activity request', type: 'Research request',
+    id: 'MSUN-CBIT-RF-002-2026-REV00', title: 'Research activity request', type: 'Request Form',
     department: "Department of Information Technology", requesterId: 'u1',
     description: 'Field data gathering for the capstone research on campus document workflows.',
     attachments: [{ name: 'research-request.pdf', size: 1.2 }],
@@ -78,7 +78,7 @@ export const DOCUMENTS = [
     ],
   },
   {
-    id: 'TD-2026-0127', title: 'Faculty service certification', type: 'Certificate',
+    id: 'MSUN-CBIT-CERT-003-2026-REV00', title: 'Faculty service certification', type: 'Certification',
     department: "Department of Information Technology", requesterId: 'u1',
     description: 'Certification of teaching service for academic year 2025–2026.',
     attachments: [{ name: 'service-record.docx', size: 0.4 }],
@@ -93,7 +93,7 @@ export const DOCUMENTS = [
     ],
   },
   {
-    id: 'TD-2026-0142', title: 'Industry partner endorsement', type: 'Endorsement',
+    id: 'MSUN-CBIT-COMM-004-2026-REV00', title: 'Industry partner endorsement', type: 'Communication Letter',
     department: "Department of Accountancy and Business Management", requesterId: 'u2',
     description: 'Endorsement letter for the OJT partnership with a Davao-based firm.',
     attachments: [{ name: 'endorsement-letter.pdf', size: 0.9 }],
@@ -105,7 +105,7 @@ export const DOCUMENTS = [
     ],
   },
   {
-    id: 'TD-2026-0135', title: 'IT Week hackathon budget', type: 'Activity proposal',
+    id: 'MSUN-CBIT-DAD-005-2026-REV00', title: 'IT Week hackathon budget', type: 'Detailed Activity Design',
     department: "Department of Information Technology", requesterId: 'u2',
     description: 'Budget request for prizes and venue of the IT Week hackathon.',
     attachments: [{ name: 'hackathon-budget.pdf', size: 2.4 }],
@@ -121,14 +121,14 @@ export const DOCUMENTS = [
     ],
   },
   {
-    id: 'TD-2026-0119', title: 'Seminar attendance certificate', type: 'Certificate',
+    id: 'MSUN-CBIT-CERT-006-2026-REV00', title: 'Seminar attendance certificate', type: 'Certification',
     department: "Department of Accountancy and Business Management", requesterId: 'u2',
     description: 'Certificate of attendance for the regional accounting seminar.',
     attachments: [{ name: 'attendance.pdf', size: 0.3 }],
     submittedAt: '2026-11-03T08:00:00', updatedAt: '2026-11-07T16:00:00',
     route: [...BASE_ROUTE], step: 2, status: 'released', template: 'routine',
     remarks: 'Released as a digital copy.',
-    releasedAt: '2026-11-07T16:00:00', scannedCopy: { name: 'TD-2026-0119_scanned.pdf', size: 0.1, dataUrl: SCAN_TD_2026_0119 },
+    releasedAt: '2026-11-07T16:00:00', scannedCopy: { name: 'MSUN-CBIT-CERT-006-2026-REV00_scanned.pdf', size: 0.1, dataUrl: SCAN_TD_2026_0119 },
     history: [
       h('2026-11-03T08:00:00', 'Lara Mendoza', 'Requestor', 'Submitted'),
       h('2026-11-04T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded'),
@@ -138,14 +138,14 @@ export const DOCUMENTS = [
     ],
   },
   {
-    id: 'TD-2026-0112', title: 'Entrepreneurship fair proposal', type: 'Activity proposal',
+    id: 'MSUN-CBIT-DAD-007-2026-REV00', title: 'Entrepreneurship fair proposal', type: 'Detailed Activity Design',
     department: "Department of Accountancy and Business Management", requesterId: 'u1',
     description: 'Request for approval of the CBIT entrepreneurship fair, including the program of activities and the itemized budget.',
     attachments: [{ name: 'entrepreneurship-fair.pdf', size: 1.1 }],
     submittedAt: '2026-10-12T09:00:00', updatedAt: '2026-10-29T15:30:00',
     route: [...BASE_ROUTE, 'finance', 'ovcf', 'chancellor'], step: 5, status: 'released', template: 'funded',
     remarks: 'Released as a digital copy.',
-    releasedAt: '2026-10-29T15:30:00', scannedCopy: { name: 'TD-2026-0112_scanned.pdf', size: 0.1, dataUrl: SCAN_TD_2026_0112 },
+    releasedAt: '2026-10-29T15:30:00', scannedCopy: { name: 'MSUN-CBIT-DAD-007-2026-REV00_scanned.pdf', size: 0.1, dataUrl: SCAN_TD_2026_0112 },
     history: [
       h('2026-10-12T09:00:00', 'Alex Reyes', 'Requestor', 'Submitted'),
       h('2026-10-14T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded'),
@@ -155,14 +155,14 @@ export const DOCUMENTS = [
     ],
   },
   {
-    id: 'TD-2026-0105', title: 'Certificate of good standing', type: 'Certificate',
+    id: 'MSUN-CBIT-CERT-008-2026-REV00', title: 'Certificate of good standing', type: 'Certification',
     department: "Department of Information Technology", requesterId: 'u1',
     description: 'Certification that the requestor is in good standing for scholarship renewal.',
     attachments: [{ name: 'good-standing-request.pdf', size: 0.2 }],
     submittedAt: '2026-10-05T08:15:00', updatedAt: '2026-10-14T11:00:00',
     route: [...BASE_ROUTE], step: 2, status: 'received', template: 'routine',
     remarks: 'Receipt confirmed by the requestor.',
-    releasedAt: '2026-10-14T11:00:00', scannedCopy: { name: 'TD-2026-0105_scanned.pdf', size: 0.1, dataUrl: SCAN_TD_2026_0105 },
+    releasedAt: '2026-10-14T11:00:00', scannedCopy: { name: 'MSUN-CBIT-CERT-008-2026-REV00_scanned.pdf', size: 0.1, dataUrl: SCAN_TD_2026_0105 },
     history: [
       h('2026-10-05T08:15:00', 'Alex Reyes', 'Requestor', 'Submitted'),
       h('2026-10-07T10:00:00', 'Dr. Elena Cruz', 'Department Chairperson', 'Endorsed & forwarded'),
@@ -175,8 +175,8 @@ export const DOCUMENTS = [
 ];
 
 export const NOTIFICATIONS = [
-  { id: 'n1', userId: 'u1', at: '2026-11-17T14:20:00', docId: 'TD-2026-0139', text: 'Research activity request was returned for revision.', read: false },
-  { id: 'n2', userId: 'u1', at: '2026-11-15T11:00:00', docId: 'TD-2026-0127', text: 'Faculty service certification is ready for release.', read: false },
-  { id: 'n3', userId: 'u1', at: '2026-11-18T08:30:00', docId: 'TD-2026-0148', text: 'Student leadership seminar was submitted. Document code TD-2026-0148.', read: false },
-  { id: 'n4', userId: 'u3', at: '2026-11-18T08:30:00', docId: 'TD-2026-0148', text: 'New request awaiting your review: Student leadership seminar.', read: false },
+  { id: 'n1', userId: 'u1', at: '2026-11-17T14:20:00', docId: 'MSUN-CBIT-RF-002-2026-REV00', text: 'Research activity request was returned for revision.', read: false },
+  { id: 'n2', userId: 'u1', at: '2026-11-15T11:00:00', docId: 'MSUN-CBIT-CERT-003-2026-REV00', text: 'Faculty service certification is ready for release.', read: false },
+  { id: 'n3', userId: 'u1', at: '2026-11-18T08:30:00', docId: 'MSUN-CBIT-DAD-001-2026-REV00', text: 'Student leadership seminar was submitted. Document code MSUN-CBIT-DAD-001-2026-REV00.', read: false },
+  { id: 'n4', userId: 'u3', at: '2026-11-18T08:30:00', docId: 'MSUN-CBIT-DAD-001-2026-REV00', text: 'New request awaiting your review: Student leadership seminar.', read: false },
 ];

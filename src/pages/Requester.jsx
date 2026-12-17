@@ -149,7 +149,7 @@ export function SubmitDocument() {
     setErrors(e);
     if (Object.keys(e).length) return;
     setSaving(true);
-    const id = nextTrackingCode(state.documents);
+    const id = nextTrackingCode(state.documents, form.type);
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);

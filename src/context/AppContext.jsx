@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { DOCUMENTS, NOTIFICATIONS, USERS, OFFICES, BASE_ROUTE, ROUTE_TEMPLATES } from '../data/mockData';
 
-const KEY = 'tracdoc-state-v2';
+const KEY = 'tracdoc-state-v3';
 const seed = () => ({ documents: DOCUMENTS, notifications: NOTIFICATIONS, userId: null });
 
 function load() {
@@ -59,9 +59,12 @@ export function currentHolder(doc) {
 }
 
 // Next document code, e.g. TD-2026-0149. Computed before dispatch so the reducer stays pure.
-export function nextTrackingCode(documents) {
-  const next = Math.max(0, ...documents.filter((d) => /^TD-\d{4}-\d{4}$/.test(d.id)).map((d) => Number(d.id.slice(-4)))) + 1;
-  return `TD-${new Date().getFullYear()}-${String(next).padStart(4, '0')}`;
+export function nextTrackingCode(documents, docType = '') {
+  const map = { 'Detailed Activity Design': 'DAD', 'Communication Letter': 'COMM', 'Request Form': 'RF', 'Certification': 'CERT', 'Memorandum': 'MEMO', 'Activity Accomplishment Report': 'ACRPT', 'Attendance Sheet': 'ATT', 'Activity Evaluation Form': 'EVAL' };
+  const code = map[docType] || 'DOC';
+  const nums = documents.map((d) => { const m = d.id.match(/-(\d{3})-\d{4}-REV\d+$/); return m ? Number(m[1]) : 0; });
+  const next = Math.max(0, ...nums) + 1;
+  return `MSUN-CBIT-${code}-${String(next).padStart(3, '0')}-${new Date().getFullYear()}-REV00`;
 }
 
 const now = () => new Date().toISOString();
