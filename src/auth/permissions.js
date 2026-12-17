@@ -56,7 +56,7 @@ export const inScope = (user, doc) => !(user?.role === 'chair' && user.departmen
 // Sidebar entries. An entry shows only when the user holds its permission.
 // `home: true` points at the signed-in user's own dashboard.
 export const NAV_ITEMS = [
-  { label: 'Review queue', home: true, end: true },
+  { label: 'Overview', home: true, end: true },
   { label: 'My documents', to: '/app/documents', permission: 'document.own' },
   { label: 'Submit document', to: '/app/submit', permission: 'document.submit' },
   { label: 'Department documents', to: '/app/department', permission: 'department.monitor' },
