@@ -31,6 +31,7 @@ export function SignIn() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('alex.reyes@cbit.edu');
   const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -66,7 +67,7 @@ export function SignIn() {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
         </label>
         <label>Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+          <div style={{ position: "relative" }}><input type={showPass ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" style={{ paddingRight: "4.2rem" }} /><button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? "Hide password" : "Show password"} style={{ position: "absolute", right: "0.75rem", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: "0.85rem", fontWeight: 600, color: "#475569" }}>{showPass ? "Hide" : "Show"}</button></div>
         </label>
         <Link to="/forgot-password" className="small-link">Forgot password?</Link>
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in →'}</button>
