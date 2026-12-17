@@ -101,7 +101,8 @@ export function DocumentDetail() {
 }
 
 function DecisionPanel({ doc }) {
-  const { dispatch } = useApp();
+  const { user, dispatch } = useApp();
+  const isOffice = user?.role === 'office';
   const navigate = useNavigate();
   const [remarks, setRemarks] = useState('');
   const [endorsementFile, setEndorsementFile] = useState(null);
@@ -164,8 +165,8 @@ function DecisionPanel({ doc }) {
         </div>
       </div>
       <div className="review-actions">
-        <button className="btn btn-outline" onClick={() => decide('return')}>Return for revision</button>
-        <button className="btn btn-primary btn-wide" onClick={() => decide('approve')}>{isLast ? 'Give final endorsement' : 'Endorse & forward'} <span aria-hidden="true">→</span></button>
+        <button className="btn btn-outline" onClick={() => decide('return')}>{isOffice ? 'Return' : 'Return for revision'}</button>
+        <button className="btn btn-primary btn-wide" onClick={() => decide('approve')}>{isOffice ? 'Mark as Received' : isLast ? 'Give final endorsement' : 'Endorse & forward'} <span aria-hidden="true">→</span></button>
       </div>
       <p className="review-foot">All decisions include your name, office, date, and review remarks.</p>
     </section>
@@ -312,7 +313,8 @@ function DocPreview({ doc }) {
 
 // Offices without a TracDoc account (Finance, OVCF): CBIT Staff record the decision they bring back.
 function ExternalOfficePanel({ doc, office }) {
-  const { dispatch } = useApp();
+  const { user, dispatch } = useApp();
+  const isOffice = user?.role === 'office';
   const navigate = useNavigate();
   const [remarks, setRemarks] = useState('');
   const [error, setError] = useState('');
@@ -342,7 +344,8 @@ function ExternalOfficePanel({ doc, office }) {
 }
 
 function RoutePanel({ doc }) {
-  const { dispatch } = useApp();
+  const { user, dispatch } = useApp();
+  const isOffice = user?.role === 'office';
   const navigate = useNavigate();
   const [template, setTemplate] = useState(doc.type === 'Activity proposal' || doc.type === 'Research request' ? 'funded' : 'routine');
   const [checks, setChecks] = useState({ details: false, attachments: false });
@@ -381,7 +384,8 @@ const todayISO = () => {
 };
 
 function ReleasePanel({ doc }) {
-  const { dispatch } = useApp();
+  const { user, dispatch } = useApp();
+  const isOffice = user?.role === 'office';
   const navigate = useNavigate();
   const [scan, setScan] = useState(null);
   const [date, setDate] = useState(todayISO());
@@ -450,7 +454,8 @@ function ReleasePanel({ doc }) {
 }
 
 function RevisePanel({ doc }) {
-  const { dispatch } = useApp();
+  const { user, dispatch } = useApp();
+  const isOffice = user?.role === 'office';
   const [file, setFile] = useState(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -478,7 +483,8 @@ function RevisePanel({ doc }) {
 }
 
 function ReceiptPanel({ doc }) {
-  const { dispatch } = useApp();
+  const { user, dispatch } = useApp();
+  const isOffice = user?.role === 'office';
   return (
     <section className="panel action-panel">
       <h2>Your document has been released</h2>
