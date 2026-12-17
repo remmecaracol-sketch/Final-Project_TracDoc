@@ -47,11 +47,9 @@ export function DepartmentDocuments() {
                 docs={shown}
                 columns={[
                   { key: 'code', label: 'Document code', render: codeLink },
-                  { key: 'title', label: 'Document', render: (d) => d.title },
+                  { key: 'title', label: 'Document Title', render: (d) => d.title },
                   { key: 'by', label: 'Requestor', render: (d) => userById(d.requesterId)?.name || '—' },
                   { key: 'status', label: 'Status', render: (d) => <StatusPill status={d.status} /> },
-                  { key: 'with', label: 'Currently with', render: holderLabel },
-                  { key: 'upd', label: 'Updated', render: (d) => fmtDate(d.updatedAt) },
                 ]}
                 action={(d) => <Link className="row-link" to={`/app/documents/${d.id}`}>View</Link>}
               />
