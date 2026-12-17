@@ -55,7 +55,6 @@ export default function Layout() {
         </nav>
         <div className="account">
           <strong>{user.name}</strong>
-          <span>{user.title}</span>
           <span className="role-chip">{ROLE_LABELS[user.role]}</span>
           {SHOW_DEMO_ACCOUNTS && (
             <>
