@@ -17,7 +17,7 @@ export function ReviewQueue() {
     .filter((d) => ['pending', 'under_review'].includes(d.status) && currentHolder(d) === user.role && inScope(user, d))
     .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
   const mine = state.documents.flatMap((d) => d.history.filter((h) => h.by === user.name).map((h) => ({ ...h, doc: d })));
-  const approved = mine.filter((h) => h.action.startsWith('Endorsed') || h.action === 'Final endorsement').length;
+  const Endorsed = mine.filter((h) => h.action.startsWith('Endorsed') || h.action === 'Final endorsement').length;
   const returned = mine.filter((h) => h.action.startsWith('Returned')).length;
 
   return (
@@ -27,7 +27,7 @@ export function ReviewQueue() {
         <>
           <div className="stats stats-3">
             <StatCard label="Awaiting review" value={queue.length} note="Oldest received first" tone="gold" />
-            <StatCard label="Endorsed & forwarded" value={approved} note="Recorded in the audit trail" tone="green" />
+            <StatCard label="Endorsed & forwarded" value={Endorsed} note="Recorded in the audit trail" tone="green" />
             <StatCard label="Returned for revision" value={returned} note="Sent back to requestors" tone="red" />
           </div>
           <section className="panel">

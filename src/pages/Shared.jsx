@@ -332,12 +332,12 @@ function ExternalOfficePanel({ doc, office }) {
       <h2>Record {OFFICES[office]} decision</h2>
       <p className="muted">The {OFFICES[office]} does not use TracDoc. Record what they decided once the document comes back to you.</p>
       <Field label="Remarks / decision note" error={error} hint="Required when the office returns the document.">
-        <textarea rows="3" value={remarks} onChange={(e) => { setRemarks(e.target.value); setError(''); }} placeholder="e.g. Budget approved and signed by the Finance Office." />
+        <textarea rows="3" value={remarks} onChange={(e) => { setRemarks(e.target.value); setError(''); }} placeholder="e.g. Budget Endorsed and signed by the Finance Office." />
       </Field>
       <div className="next-office"><span>Next office</span><strong>{next}</strong></div>
       <div className="review-actions">
         <button className="btn btn-outline" onClick={() => decide('return')}>Office returned it</button>
-        <button className="btn btn-primary" onClick={() => decide('approve')}>Office approved →</button>
+        <button className="btn btn-primary" onClick={() => decide('approve')}>Office Endorsed →</button>
       </div>
     </section>
   );
