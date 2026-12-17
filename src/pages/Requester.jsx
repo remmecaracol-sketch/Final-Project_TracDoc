@@ -211,6 +211,7 @@ export function SubmitDocument() {
             <li>Department Chairperson</li>
             <li>College Dean</li>
             <li>CBIT Staff verification</li>
+            <li>Other Office</li>
             {funded && <li>Finance → OVCF → Chancellor</li>}
             <li>CBIT release</li>
           </ol>

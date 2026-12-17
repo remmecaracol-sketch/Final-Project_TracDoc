@@ -581,6 +581,7 @@ export function StaffAddDocument() {
             <li>Department Chairperson</li>
             <li>College Dean</li>
             <li>CBIT Staff verification</li>
+            <li>Other Office</li>
           </ol>
           <p className="muted">Finance, OVCF and Chancellor approvals are added when you verify the document.</p>
         </aside>
