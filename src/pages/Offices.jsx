@@ -39,7 +39,7 @@ export function ReviewQueue() {
                 docs={queue}
                 columns={[
                   { key: 'code', label: 'Document code', render: codeLink },
-                  { key: 'title', label: 'Document', render: (d) => d.title },
+                  { key: 'title', label: 'Document Title', render: (d) => d.title },
                   { key: 'by', label: 'Requestor', render: requesterName },
                   { key: 'type', label: 'Type', render: (d) => d.type },
                   { key: 'recv', label: 'Received', render: (d) => fmtDate(d.updatedAt) },
@@ -145,9 +145,9 @@ export function StaffRegister() {
                 docs={shown}
                 columns={[
                   { key: 'code', label: 'Document code', render: codeLink },
-                  { key: 'title', label: 'Document', render: (d) => d.title },
+                  { key: 'title', label: 'Document Title', render: (d) => d.title },
                   { key: 'by', label: 'Requestor', render: requesterName },
-                  { key: 'office', label: 'Current office', render: holderLabel },
+                  { key: 'office', label: 'Document Location', render: holderLabel },
                   { key: 'status', label: 'Status', render: (d) => <StatusPill status={d.status} /> },
                 ]}
               />
@@ -175,7 +175,7 @@ export function ReleaseManagement() {
               <DocTable docs={ready}
                 columns={[
                   { key: 'code', label: 'Document code', render: codeLink },
-                  { key: 'title', label: 'Document', render: (d) => d.title },
+                  { key: 'title', label: 'Document Title', render: (d) => d.title },
                   { key: 'by', label: 'Requestor', render: requesterName },
                   { key: 'upd', label: 'Endorsed', render: (d) => fmtDate(d.updatedAt) },
                 ]}
@@ -188,7 +188,7 @@ export function ReleaseManagement() {
               <DocTable docs={released}
                 columns={[
                   { key: 'code', label: 'Document code', render: codeLink },
-                  { key: 'title', label: 'Document', render: (d) => d.title },
+                  { key: 'title', label: 'Document Title', render: (d) => d.title },
                   { key: 'st', label: 'Status', render: (d) => <StatusPill status={d.status} /> },
                 ]}
                 action={(d) => <Link className="row-link" to={`/app/documents/${d.id}`}>View</Link>} />
@@ -277,7 +277,7 @@ export function RecordsArchive() {
               docs={rows}
               columns={[
                 { key: 'code', label: 'Document code', render: codeLink },
-                { key: 'title', label: 'Document', render: (d) => d.title },
+                { key: 'title', label: 'Document Title', render: (d) => d.title },
                 { key: 'type', label: 'Type', render: (d) => d.type },
                 { key: 'by', label: 'Requestor', render: requesterName },
                 { key: 'rel', label: 'Release date', render: (d) => fmtDate(d.releasedAt || d.updatedAt) },
