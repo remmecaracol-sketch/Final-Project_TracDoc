@@ -37,7 +37,7 @@ export const PERMISSIONS = {
   requester: ['document.submit', 'document.own', 'document.track', 'notifications.view'],
   // Review, endorse or return with remarks, and monitor their own department.
   chair: [...REVIEWER, 'dashboard.chair', 'department.monitor'],
-  dean: [...REVIEWER, 'dashboard.dean'],
+  dean: [...REVIEWER, 'dashboard.dean', 'department.monitor'],
   // View requests, verify and route, release, archive, import, audit trail.
   staff: [
     'dashboard.staff', 'records.release', 'records.archive', 'records.import', 'records.add',
@@ -59,7 +59,7 @@ export const NAV_ITEMS = [
   { label: 'Overview', home: true, end: true },
   { label: 'My documents', to: '/app/documents', permission: 'document.own' },
   { label: 'Submit document', to: '/app/submit', permission: 'document.submit' },
-  { label: 'Department documents', to: '/app/department', permission: 'department.monitor' },
+  { label: 'Document records', to: '/app/department', permission: 'department.monitor' },
   { label: 'Release management', to: '/app/release', permission: 'records.release' },
   { label: 'Records archive', to: '/app/archive', permission: 'records.archive' },
   { label: 'Import records', to: '/app/import', permission: 'records.import' },
