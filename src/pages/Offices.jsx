@@ -516,7 +516,7 @@ export function StaffAddDocument() {
   const submit = async (ev) => {
     ev.preventDefault();
     const er = {};
-    if (!requesterId) er.requester = 'Choose who this document is for.';
+    const activeRequesterId = requesterId || requesters[0]?.id || user.id;
     if (form.title.trim().length < 5) er.title = 'Enter a title of at least 5 characters.';
     if (!form.type) er.type = 'Choose a document type.';
     if (!form.department) er.department = 'Choose a department.';
@@ -533,7 +533,7 @@ export function StaffAddDocument() {
       reader.readAsDataURL(file);
     });
     dispatch({
-      type: 'submit', id, requesterId,
+      type: 'submit', id, requesterId: activeRequesterId,
       data: { ...form, attachments: [{ name: file.name, size: +(file.size / 1048576).toFixed(1), dataUrl }] },
     });
     navigate(`/app/documents/${id}?submitted=1`);
@@ -545,12 +545,6 @@ export function StaffAddDocument() {
       <div className="two-col">
         <form className="panel form" onSubmit={submit} noValidate>
           <h2>Document information</h2>
-          <Field label="Requestor" error={errors.requester}>
-            <select value={requesterId} onChange={pickRequester}>
-              <option value="">Choose a requestor</option>
-              {requesters.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
-          </Field>
           <Field label="Document title" error={errors.title}>
             <input value={form.title} onChange={set('title')} placeholder="e.g. Student leadership seminar" />
           </Field>
