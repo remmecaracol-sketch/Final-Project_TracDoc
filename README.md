@@ -102,3 +102,14 @@ on a deployed demo, set `VITE_SHOW_DEMO_ACCOUNTS=true` at build time (see `.env.
 **Moving to Node + Express + MySQL:** replace the body of `login()` with a call to `POST /api/auth/login`
 (httpOnly cookie or JWT, bcrypt-hashed passwords on the server), delete `mockCredentials.js`, and enforce the
 same permissions on every API route. The frontend permission checks only hide UI; they are not security.
+
+## Evidence Screenshots
+<img width="1917" height="1022" alt="localhost" src="https://github.com/user-attachments/assets/871f3c0e-70d1-41e3-b616-1f650e948214" />
+<img width="1917" height="1023" alt="docker" src="https://github.com/user-attachments/assets/131fb113-1c38-4e8b-ac40-8fd5ad6375aa" />
+<img width="1912" height="977" alt="console" src="https://github.com/user-attachments/assets/7ce5f357-3079-4828-b494-97a1d811d329" />
+<img width="1910" height="960" alt="all pull request" src="https://github.com/user-attachments/assets/755f6acf-560a-480c-be9b-a88605493dc0" />
+<img width="1917" height="1021" alt="all workflows" src="https://github.com/user-attachments/assets/80089067-b0a9-4e5f-b068-c847a1e4ddd8" />
+<img width="1917" height="962" alt="merged" src="https://github.com/user-attachments/assets/0eb707f4-d13b-4f86-846f-3edf6b2eddcd" />
+<img width="1912" height="1022" alt="merged2" src="https://github.com/user-attachments/assets/1127e8a4-9436-4aa3-b5b2-db4f8824b62e" />
+
+
